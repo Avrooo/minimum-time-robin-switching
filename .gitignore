@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# LaTeX build products
+manuscript/**/*.aux
+manuscript/**/*.log
+manuscript/**/*.out
+manuscript/**/*.blg
+manuscript/**/*.pdf
+!manuscript/figures/*.pdf
+manuscript/figscripts/figs_final.py

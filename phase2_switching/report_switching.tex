@@ -1,0 +1,297 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,longtable,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\ub}{\bar u_0}
+\title{Fundamental speed limits for convection switching\\[2pt]
+\large Research-extension dossier II: novelty gate, optimality theorems, verification, engineering demonstration, decision}
+\author{Prepared for S.\,S.\ Avro (extension of \emph{JEM\_manuscript\_1\_2} and dossier I)}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We ask how fast the Robin coefficient of the manuscript's slab can be lowered from $B_1$ to $B_2$ without any reversal of the surface temperature. Let $w$ be the auxiliary solution that holds the surface temperature at its switching value and $B_D=-w_x(1,\cdot)/U_0$ the coefficient it implies. We prove that every admissible schedule satisfies $B\ge B_D$ pointwise, so the minimum duration $T^*$ solves $B_D(T^*)=B_2$, and that $\max(B_D,B_2)$ is the unique optimal schedule. Its weak-switch limit is the square-root ramp, with $T^*=\tfrac{\pi}{4}\varepsilon^2(1+O(\varepsilon))$, i.e.\ $T^*/\tau^*_{\rm inst}\to\pi^2/4$ and $T^*/\tau_{c,\rm inst}\to\pi^2/16$. In the Robin-to-Neumann limit $T^*=\tfrac{4}{\pi^2}\ln\frac{\pi D_0}{U_0B_2}+O(B_2^8)$ and $T^*/\tau^*_{\rm inst}\to4$. A weak-limit (Abel) analysis gives closed-form constants for arbitrary ramp shapes (linear 4, cosine 4.445, exponential 3.890, square root $\pi^2/4$) and, under a rate limit, an explicit ramp-then-hold optimum with an arcsine profile. An independent finite-volume solver confirms every prediction; it also shows that at finite amplitude the asymptotically optimal square-root ramp can need up to 18 times the true minimum. In two model demonstrations the exact optimum completes the transition 1.4--3.0 times faster than the best standard ramp (up to 7.3 times faster than a linear ramp), with no reversal. No experimental data were available, so nothing here is experimentally validated.
+\end{abstract}
+\tableofcontents
+
+\section{Problem and notation}
+As in the manuscript and dossier~I: $u=1-\theta$, $u_t=u_{xx}$ on $(0,1)$, $u(x,0)=1$, $u_x(0,t)=0$, $u_x(1,t)+B(t)u(1,t)=0$, with $B=B_1$ on $(0,t_s)$. After $t_s$ the schedule $B(t)\ge0$ is free (piecewise continuous and bounded), and the \emph{transition duration} is the least $T$ with $B(t)=B_2$ for $t\ge t_s+T$. A schedule is \emph{admissible} if $\theta_s$ is non-decreasing on $[t_s,\infty)$ (for cooling problems, non-increasing temperature: no rebound). We write $\tau=t-t_s$, $U_0=u_0(1)$, $P=p(1)$, $\Delta=B_1-B_2$, $\varepsilon=\Delta U_0/P$; $U_1,P_1$ are the surface deficit and heating rate of the unswitched problem; $\tau^*_{\rm inst},\tau_{c,\rm inst}$ are the minimum and recovery times of the instantaneous switch (dossier~I). New quantities: the \emph{hold solution} $w$ (heat equation from $u_0$ with $w(1,\tau)=U_0$, $w_x(0)=0$), the hold coefficient $B_D(\tau)=-w_x(1,\tau)/U_0$, $\mu_n=(n+\tfrac12)\pi$, $D_0=\int_0^1(u_0-U_0)\cos\frac{\pi x}2\,dx$.
+
+\section{Phase 1: novelty gate}
+Searches (30~Nov~2026) targeted equivalent \emph{theorems} in the seven requested areas.
+\begin{longtable}{p{4.6cm}p{5.0cm}p{5.6cm}}\toprule
+Source & What it proves & Equivalent to ours?\\\midrule\endhead
+Lohéac, Trélat, Zuazua, \emph{Math.\ Models Methods Appl.\ Sci.} 27:1587 (2017), 10.1142/S0218202517500270 & positive minimal controllability time for the heat equation under unilateral (non-negativity) state or control constraints & Same flavour (a state constraint forces a positive minimal time), but the constraint is non-negativity of the state, the control is a Dirichlet/boundary value and the target a steady state. No Robin-coefficient control, no monotone boundary trace, no characterisation of the optimum.\\
+Lohéac (2021), \emph{Vietnam J.\ Math.}, 10.1007/s10013-021-00497-5 (title not retrieved); Pighin \& Zuazua, \emph{MCRF} 8:935 (2018) & minimal time with non-negative boundary controls; at the minimal time the control is a sum of Dirac impulses & Different constraint and control; optimal controls are impulsive, ours is continuous.\\
+Micu, Rovenţa, Tucsnak, \emph{J.\ Funct.\ Anal.} (2012), 10.1016/j.jfa.2012.04.009; Wang, Kunisch et al. & time-optimal boundary/internal control, bang-bang property & Norm-constrained controls, no state constraint; bang-bang structure does not apply to our state-constrained problem.\\
+Casas \& Mateos, arXiv:2505.24237 (2025) & bilinear control through the Robin coefficient: optimality conditions, SQP & Same control variable, tracking cost; no minimal-time or monotonicity result.\\
+Huntul, Dekhkonov, Nematjonova, \emph{AIMS Math.} 11(7) (2026) & time-optimal Robin boundary control to a prescribed average temperature & Average-temperature target, no surface-monotonicity constraint.\\
+Carslaw \& Jaeger (1959) & surface flux $\propto\sqrt t$ $\Leftrightarrow$ surface temperature $\propto t$ in a semi-infinite solid (Duhamel) & This is exactly why the weak optimum is a square-root ramp: our Theorem~\ref{thm:weak} rests on it. Classical.\\
+Abel equations / fractional optimal control (e.g.\ arXiv:1302.1717, 1306.0203) & Pontryagin-type conditions for fractional systems & Generic; no explicit solution of our Abel-constrained minimal-time problem found.\\
+Rebound/re-reddening and quenching optimisation (steel cooling literature; Kobasko intensive quenching; US patents 10\,634\,397 and 11\,649\,995 on dynamic convection for pulsed heat sources) & numerical or empirical schedules; dynamic convection to limit overshoot & Engineering motivation; no minimal-duration theorem or optimal schedule in closed form.\\
+Inverse heat conduction for constant surface temperature (Beck-type methods) & flux needed to impose a surface temperature & Supplies the hold flux $F_D$ numerically; does not state its time-optimality among Robin schedules.\\\bottomrule
+\end{longtable}
+\textbf{Verdict.} No equivalent theorem was found for (i) the pointwise lower bound $B\ge B_D$ and the minimal duration $T^*$, (ii) uniqueness of the optimum, (iii) the shape constants and rate-limited optimum of the weak (Abel) problem. The building blocks are classical (comparison principle, Duhamel/Abel), and ``hold the surface temperature'' is a natural feedback heuristic, so a referee may regard the optimality proof as short. The gap survives at the level of statements; novelty risk is moderate (lower than for dossier~I, because the finite-amplitude optimum and its uniqueness are not obvious and the square-root ramp is shown to be a poor practical choice).
+
+\section{Phase 2: analytical results}\label{sec:math}
+\subsection{Arbitrary schedules: exact Volterra form and weak response (item 1)}
+\begin{lemma}\label{lem:volt}
+For any schedule $B=B_1-\Delta\varphi$, $r(\tau)=u(1,t_s+\tau)$ satisfies the Volterra equation
+\[
+r(\tau)=U_1(\tau)+\Delta\int_0^\tau G_{B_1}(1,1;\tau-s)\,\varphi(s)\,r(s)\,ds .
+\]
+\end{lemma}
+\begin{proof}
+$v=u-u^{(1)}$ has zero data except $v_x(1)+B_1v(1)=(B_1-B)u(1)=\Delta\varphi r$; represent $v(1,\cdot)$ with the Robin-$B_1$ boundary kernel (as in dossier~I, Lemma~2).
+\end{proof}
+Linearising in $\Delta$ and using $G_{B_1}(1,1;\sigma)=(\pi\sigma)^{-1/2}+O(1)$, $U_1=U_0+O(\tau)$, $P_1=P+O(\tau)$ gives the \emph{weak-switch response} for an absolutely continuous ramp with $\varphi(0)=0$:
+\begin{equation}\label{eq:weak}
+\theta_s'(t_s+\tau)=P-\frac{\Delta U_0}{\sqrt\pi}\,\psi(\tau)+\dots,\qquad \psi(\tau)=\int_0^\tau\varphi'(s)(\tau-s)^{-1/2}ds=\sqrt\pi\,D^{1/2}\varphi .
+\end{equation}
+With $\varphi=$ unit step it reduces to $P-\Delta U_0(\pi\tau)^{-1/2}$, the instantaneous-switch law of dossier~I (Theorem~1). The \emph{weak problem} is: $\varphi(0)=0$, $\varphi(T)=1$, admissible iff $\psi\le M:=\sqrt\pi/\varepsilon$ on $(0,\infty)$.
+
+\subsection{The exact finite-amplitude speed limit (items 4, 5)}
+\begin{lemma}[hold coefficient]\label{lem:hold}
+$U_0B_D(\tau)=B_1U_1(\tau)-\int_0^\tau K(\tau-s)P_1(s)\,ds$ with $K(\sigma)=\sum_{n\ge0}2e^{-\mu_n^2\sigma}=(\pi\sigma)^{-1/2}\sum_{k\in\mathbb Z}(-1)^ke^{-k^2/\sigma}$. Hence $B_D$ is continuous, $B_D(0)=B_1$, $|K(\sigma)-(\pi\sigma)^{-1/2}|\le0.44$, and $B_D$ is strictly decreasing with $B_D(\tau)=\frac{\pi D_0}{U_0}e^{-\pi^2\tau/4}\bigl(1+O(e^{-2\pi^2\tau})\bigr)\to0$.
+\end{lemma}
+\begin{proof}
+$w-u^{(1)}$ has Dirichlet datum $g=U_0-U_1$ at $x=1$, $g(0)=0$, $g'=P_1$; Duhamel with the Dirichlet step response, whose boundary flux is $K$, gives the formula; $K$'s two forms are related by Poisson summation. Strict decrease: $z=w_\tau$ solves the heat equation with $z(1,\cdot)=0$, $z_x(0)=0$, $z(\cdot,0)=u_0''=-p\le0$, $p\not\equiv0$; so $z<0$ inside and, by Hopf's lemma, $z_x(1,\tau)>0$, i.e.\ $\frac{d}{d\tau}(-w_x(1))<0$. The eigen-expansion $w=U_0+\sum d_n\cos(\mu_nx)e^{-\mu_n^2\tau}$ gives the decay, with $d_0=2D_0>0$ because $u_0>U_0$ on $[0,1)$ (dossier~I, Lemma~1).
+\end{proof}
+
+\begin{theorem}[exact speed limit and unique optimal schedule]\label{thm:exact}
+Let $B_1>0$, $t_s>0$, $0<B_2<B_1$, and let $T^*>0$ be the unique root of $B_D(T^*)=B_2$.
+\begin{enumerate}[label=(\roman*)]
+\item Every admissible schedule satisfies $B(t_s+\tau)\ge B_D(\tau)$ for all $\tau>0$ at which $B$ is continuous.
+\item Hence every admissible schedule has transition duration $T\ge T^*$.
+\item $B_{\rm opt}(t_s+\tau)=\max\{B_D(\tau),B_2\}$ is admissible: $\theta_s$ is constant on $[t_s,t_s+T^*]$ and non-decreasing afterwards. It is non-increasing in time.
+\item It is the unique admissible schedule (up to its values at discontinuities) with duration $T^*$.
+\item If $B_2=0$ no finite duration is admissible; if $B_2\ge B_1$, $T^*=0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Let $r(\tau)=u(1,t_s+\tau)$; admissibility means $r$ is non-increasing, $r(0)=U_0$, and $r>0$ by the strong maximum principle. $v=w-u$ solves the heat equation with $v(\cdot,0)=0$, $v_x(0)=0$ and $v(1,\tau)=g(\tau):=U_0-r(\tau)\ge0$, non-decreasing. By the maximum principle $v(x,\tau)\le\max_{[0,\tau]}g=g(\tau)=v(1,\tau)$, so $v_x(1,\tau)\ge0$ wherever the derivative exists. Therefore $B(\tau)r(\tau)=-u_x(1,\tau)=-w_x(1,\tau)+v_x(1,\tau)\ge U_0B_D(\tau)\ge r(\tau)B_D(\tau)$, using $r\le U_0$ and $B_D\ge0$; divide by $r>0$. (ii) If $B=B_2$ on $(t_s+T,\infty)$ then (i) gives $B_2\ge B_D(\tau)$ for $\tau>T$; since $B_D$ is continuous and strictly decreasing, $T\ge T^*$. (iii) On $[0,T^*]$, $w$ itself satisfies $w_x(1)+B_Dw(1)=0$, so by uniqueness $u=w$ and $\theta_s$ is constant. At $T^*$ the coefficient is continuous; for $\tau>T^*$, $q=\theta_t$ solves the heat equation with $q_x(1)+B_2q(1)=0$, $q_x(0)=0$ and initial value $q(\cdot,T^*)=-w_\tau(\cdot,T^*)=-z\ge0$, so $q\ge0$ by positivity of the Robin semigroup and $\theta_s'=q(1,\cdot)\ge0$. (iv) Let $B$ be admissible with duration $T^*$. If $r(\tau_0)<U_0$ for some $\tau_0<T^*$, then $r(\tau)<U_0$ for $\tau\ge\tau_0$. For $\tau>T^*$, $B_2r=-u_x(1)\ge U_0B_D(\tau)$; letting $\tau\downarrow T^*$ gives $B_2r(T^*)\ge U_0B_2$, i.e.\ $r(T^*)\ge U_0$, a contradiction. So $r\equiv U_0$ on $[0,T^*]$, $u=w$ there by uniqueness of the Dirichlet problem, and $B=-w_x(1)/U_0=B_D$. (v) $B_D>0$ for all $\tau$ (Lemma~\ref{lem:hold}), so $B_2=0$ is never reached; for $B_2\ge B_1$ a constant non-decreasing coefficient is admissible (manuscript, Theorem~4.2(ii)).
+\end{proof}
+\begin{remark}
+Existence, monotonicity and uniqueness (item 5) are parts (ii)--(v). The theorem holds for any non-negative piecewise-continuous schedule, including schedules that temporarily raise $B$ above $B_1$: raising convection never shortens the transition. Admissibility here means \emph{no reversal at any time}; the optimum also keeps $\theta_s$ exactly constant during the transition.
+\end{remark}
+
+\subsection{Weak and Neumann limits; the $\pi^2/4$ bound (items 2, 3)}
+\begin{theorem}[weak switch: square-root ramp and $\pi^2/4$]\label{thm:weak}
+Fix $B_1,t_s$. As $\Delta\to0$,
+\[
+B_D(\tau)=B_1-\frac{2P}{U_0}\sqrt{\frac\tau\pi}+O(\tau),\qquad T^*=\frac\pi4\varepsilon^2\bigl(1+O(\varepsilon)\bigr),\qquad \sup_{0\le\tau\le T^*}\frac{|B_{\rm opt}-(B_1-\Delta\sqrt{\tau/T^*})|}{\Delta}=O(\varepsilon),
+\]
+and, with dossier~I (Theorem~1), $T^*/\tau^*_{\rm inst}\to\pi^2/4$ and $T^*/\tau_{c,\rm inst}\to\pi^2/16$. The bound is sharp: it is attained by $B_{\rm opt}$, and by Theorem~\ref{thm:exact} no admissible schedule does better.
+\end{theorem}
+\begin{proof}
+In Lemma~\ref{lem:hold}, $B_1(U_0-U_1)=O(\tau)$, $\int_0^\tau K(\tau-s)P_1(s)ds=2P\sqrt{\tau/\pi}+O(\tau)$ (using $|K-(\pi\sigma)^{-1/2}|\le0.44$ and $|P_1-P|\le M_1\tau$). Setting $B_D=B_2$ gives $\Delta=\frac{2P}{U_0}\sqrt{T^*/\pi}+O(T^*)$, hence the stated $T^*$, and the $O(\tau)=O(\varepsilon^2)$ remainder is $O(\varepsilon)\Delta$. Dossier~I gives $\tau^*_{\rm inst}=\frac{\varepsilon^2}\pi(1+O(\varepsilon))$ and $\tau_{c,\rm inst}=4\tau^*_{\rm inst}(1+O(\varepsilon))$.
+\end{proof}
+
+\begin{proposition}[weak problem: Abel lower bound and shape constants]\label{prop:abel}
+In the weak problem, every ramp reaching $\varphi(T)=1$ needs $T\ge\frac\pi4\varepsilon^2$, with equality only for $\varphi=\sqrt{\tau/T}$. A ramp of shape $g$ (non-decreasing, $g(0)=0$, $g(1)=1$) and duration $T$ is admissible iff $T\ge c_g\,\varepsilon^2/\pi$, $c_g=\bigl(\sup_{x>0}\Psi_g(x)\bigr)^2$, $\Psi_g(x)=\int_0^{\min(x,1)}g'(y)(x-y)^{-1/2}dy$. Exactly $c_{\rm sqrt}=\pi^2/4$ and $c_{\rm lin}=4$; by quadrature $c_{\cos}=4.4448$ for $g=\tfrac12(1-\cos\pi y)$ and $c_{\exp}=3.8905$ for $g=(1-e^{-3y})/(1-e^{-3})$.
+\end{proposition}
+\begin{proof}
+Abel's identity $\varphi(T)=\frac1\pi\int_0^T\psi(s)(T-s)^{-1/2}ds$ (half-integral of the half-derivative) and $\psi\le M$ give $1\le2M\sqrt T/\pi$; equality forces $\psi\equiv M$, i.e.\ $\varphi=\frac{2M}{\pi}\sqrt\tau$. For $\tau>T$ and $g'\ge0$, $\psi$ decreases, so admissibility is decided on $[0,T]$ and scaling gives $c_g$. For $g=\sqrt y$, $\Psi\equiv\pi/2$; for $g=y$, $\Psi=2\sqrt x$, maximal at $x=1$.
+\end{proof}
+Thus the minimal linear ramp lasts $4\tau^*_{\rm inst}=\tau_{c,\rm inst}$ (to leading order it equals the recovery time of the instantaneous switch), and the square-root ramp saves $1-\pi^2/16=38\%$ of it.
+
+\begin{theorem}[Robin-to-Neumann limit]\label{thm:neu}
+As $B_2\to0^+$: $T^*=\frac{4}{\pi^2}\ln\frac{\pi D_0}{U_0B_2}+O(B_2^8)$, and $T^*/\tau^*_{\rm inst}\to4$ (dossier~I, Theorem~3), logarithmically slowly.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:hold}: the second mode is smaller by $e^{-2\pi^2\tau}$, and at $T^*$, $e^{-\pi^2T^*/4}\asymp B_2$, so the relative error is $O(B_2^8)$.
+\end{proof}
+\textbf{Normalised speed limit.} $T^*/\tau^*_{\rm inst}$ is not universal: it equals $\pi^2/4$ in the weak limit and 4 in the Neumann limit, and in between it reaches 5.8--10.6 for $B_1=10$ (Fig.~\ref{fig:speed}). Over the computed grid it never fell below $\pi^2/4$ (minimum 2.46740 at the weak end):
+\begin{conjecture}
+$T^*\ge\frac{\pi^2}{4}\tau^*_{\rm inst}$ for all $B_1>B_2>0$, $t_s>0$.
+\end{conjecture}
+
+\subsection{Bounded switching rate (item 6)}
+\begin{theorem}[weak problem with $\varphi'\le\rho$]\label{thm:rate}
+Let $a=(M/2\rho)^2$. The schedule $\varphi^*(\tau)=\rho\tau$ on $[0,a]$ and $\varphi^*(\tau)=\frac{2\rho a}\pi\bigl[x\arcsin x^{-1/2}+\sqrt{x-1}\bigr]$, $x=\tau/a$, for $\tau>a$ (until it reaches 1) is admissible, satisfies $\varphi^{*\prime}=\frac{2\rho}{\pi}\arcsin\sqrt{a/\tau}\in(0,\rho]$, and is the unique schedule of minimal duration. In terms of $\lambda=RT^*/\Delta$ ($R=\rho\Delta$ the maximal rate of decrease of $B$):
+\[
+\frac{T_R}{T^*}=\begin{cases}1/\lambda,&\lambda\le\pi^2/16\ \text{(linear ramp at the maximal rate)},\\[2pt]
+\frac{\pi^2}{16}\frac{x}{\lambda^2}, &\lambda>\pi^2/16,\end{cases}
+\]
+where $x>1$ solves $\frac{\pi}{8\lambda}\bigl[x\arcsin x^{-1/2}+\sqrt{x-1}\bigr]=1$; $T_R/T^*\to1$ as $\lambda\to\infty$.
+\end{theorem}
+\begin{proof}
+On $[0,a]$, $\psi^*=2\rho\sqrt\tau$; on $(a,\infty)$, $\psi^*=M$ (constraint active); Abel inversion gives the formula, and differentiation gives $\varphi^{*\prime}$, where the singular terms cancel. For any feasible $\varphi$: on $[0,a]$, $\psi(\tau)\le\rho\int_0^\tau(\tau-s)^{-1/2}ds=\psi^*(\tau)$; on $(a,\infty)$, $\psi\le M=\psi^*$. Abel's identity with the positive weight $(T-s)^{-1/2}$ gives $\varphi(T)\le\varphi^*(T)$ for every $T$, with equality only if $\psi=\psi^*$ a.e. on $[0,T]$. If $\rho a\ge1$ the linear phase reaches 1 first. The normalised form follows from $a/T^*=(\pi/4)^2/\lambda^2$.
+\end{proof}
+\textbf{Exact (finite-amplitude) rate-limited schedule.} The natural candidate is: decrease $B$ at the maximal rate until $\theta_s'=0$, then hold $\theta_s$ (Dirichlet hold from that state) until $B$ reaches $B_2$. Its admissibility and optimality at finite amplitude are \emph{not proved}; they are tested numerically in Sect.~\ref{sec:rate} (admissible in all 31 runs; no competitor shorter).
+
+\subsection{Limiting cases (item 7)}
+(a) Instantaneous switch: $T=0<T^*$, so reversal always occurs (manuscript Cor.~4.3); \eqref{eq:weak} with a step reproduces dossier~I's $\tau^*$ and $\tau_c=4\tau^*$. (b) Linear ramp: minimal duration $4\tau^*_{\rm inst}$ in the weak limit (Prop.~\ref{prop:abel}); it is also the rate-limited optimum whenever $\lambda\le\pi^2/16$ (Thm.~\ref{thm:rate}). (c) Square-root ramp: the $R\to\infty$ limit of Theorem~\ref{thm:rate} and the weak limit of $B_{\rm opt}$ (Theorem~\ref{thm:weak}). (d) No ``existing linear-ramp results'' were found in the manuscript or dossier~I; (b) is the linear-ramp result established here.
+
+\section{Phase 3: numerical verification}\label{sec:num}
+\textbf{Methods.} $B_D$ and $T^*$ are computed by two independent semi-analytical routes (Volterra form of Lemma~\ref{lem:hold} with the Dirichlet kernel; Dirichlet eigen-series of $w$). An independent finite-volume (FV) solver (cell-centred, second-order surface closure, Crank--Nicolson with Rannacher start, graded time levels, optional surface-hold mode; no series or roots) runs arbitrary schedules. The minimal admissible duration of each ramp family is found by bisection on the minimum discrete surface rate, on two meshes ($N=400/800$, or $1600/3200$ for weak cases) with Richardson extrapolation. Acceptance criteria C1--C9 were frozen in \texttt{PREREGISTRATION\_SWITCHING.md} before any simulation.
+
+\textbf{Deviations (disclosed).} (1) A smoke test showed start-up artefacts in the first FV steps; reversal is assessed on $\tau\ge(5h)^2$ (written before the main runs). (2) The first family run stalled on spurious late-time decreases of order $10^{-8}P$ at saturation; a tolerance of $10^{-5}P$ and, for the square-root ramp, the exact $\tau\to0^+$ limit $\theta_s'(0^+)=P-\Delta U_0\sqrt\pi/(2\sqrt T)$ were added and all cases rerun. The first run's console values are kept in \texttt{families\_run1\_no\_tolerance\_PRINTED.txt}; they differ from the final ones by $\le0.05\%$ except for the square-root ramp, where the exact $0^+$ test binds: $(0.5,0.25,0.5)$ $1.258\to1.264$, $(2,1,0.5)$ $2.438\to2.476$, $(10,5,0.1)$ $4.703\to5.032$. No threshold was changed.
+
+\subsection{Exact speed limit}
+\begin{table}[h]\centering\scriptsize
+\caption{Exact $T^*$. Route agreement (Volterra vs.\ eigen-series), exponent of $|T^*/(\pi\varepsilon^2/4)-1|$, $T^*/\tau^*_{\rm inst}$ at $\lambda_w=10^{-3}$, its range over $B_2/B_1\in[10^{-6},0.9999]$, and the Neumann-law error at $B_2=10^{-4}B_1$.}
+\begin{tabular}{rrrrrrrr}\toprule
+$B_1$ & $t_s$ & routes & $p_{\rm weak}$ & $T^*/\tau^*$ at $10^{-3}$ & min $T^*/\tau^*$ & max & Neumann err.\\\midrule
+0.5 & 0.02 & 8.9e-15 & 0.992 & 2.46747 & 2.4674 & 5.82 & 0.0e+00\\
+0.5 & 0.1 & 3.0e-14 & 0.995 & 2.46755 & 2.4674 & 3.82 & 8.9e-16\\
+0.5 & 0.5 & 5.6e-14 & 0.998 & 2.46768 & 2.4675 & 3.79 & 8.9e-16\\
+2 & 0.02 & 3.6e-15 & 0.998 & 2.46764 & 2.4675 & 6.55 & 0.0e+00\\
+2 & 0.1 & 1.7e-14 & 0.998 & 2.46782 & 2.4676 & 3.95 & 4.4e-16\\
+2 & 0.5 & 4.7e-14 & 0.998 & 2.46803 & 2.4678 & 3.89 & 4.4e-16\\
+10 & 0.02 & 1.2e-14 & 0.997 & 2.46803 & 2.4680 & 10.63 & 2.3e-14\\
+10 & 0.1 & 6.1e-14 & 0.998 & 2.46822 & 2.4697 & 7.14 & 4.4e-16\\
+10 & 0.5 & 2.1e-13 & 0.997 & 2.46835 & 2.4726 & 5.85 & 4.2e-14\\
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{figures/fig7_speed_limit.pdf}
+\caption{(a) Normalised minimum switching time: $\pi^2/4$ in the weak limit, 4 in the Neumann limit, up to 10.6 in between. (b) $T^*\to\pi\varepsilon^2/4$ at rate $O(\varepsilon)$.}\label{fig:speed}\end{figure}
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{figures/fig6_optimal_schedule.pdf}
+\caption{(a) The exact optimum and four standard shapes, all of duration $T^*$. (b) FV surface temperature: every shape except the optimum shows a reversal; the exact optimum holds $\theta_s$ flat and then rises.}\label{fig:opt}\end{figure}
+
+\subsection{Ramp families, reversal and depression}
+\begin{table}[h]\centering\scriptsize
+\caption{FV minimal admissible duration / $T^*$ (Richardson), and the FV depression of the exact optimum at $T^*$ (hold drift).}
+\begin{tabular}{rrrrrrrrrrr}\toprule
+$B_1$ & $B_2$ & $t_s$ & $\lambda_w$ & $T^*$ & optimum & sqrt & linear & exp & cosine & opt.\ depr.\\\midrule
+0.5 & 0.25 & 0.02 & 0.993 & 2.0856e-02 & 1.0000 & 1.632 & 12.956 & 1.474 & 9.499 & 1.9e-08\\
+0.5 & 0.25 & 0.1 & 1.13 & 1.0677e-01 & 1.0000 & 1.390 & 2.956 & 1.496 & 3.085 & 5.1e-08\\
+0.5 & 0.25 & 0.5 & 1.11 & 2.0761e-01 & 1.0000 & 1.264 & 1.617 & 1.616 & 1.793 & 5.6e-08\\
+2 & 1 & 0.02 & 1.36 & 2.3351e-02 & 1.0000 & 1.716 & 13.792 & 1.498 & 13.053 & 7.9e-08\\
+2 & 1 & 0.1 & 2.11 & 1.2929e-01 & 1.0000 & 1.300 & 2.671 & 1.548 & 2.912 & 1.8e-07\\
+2 & 1 & 0.5 & 2.92 & 2.3164e-01 & 1.0000 & 2.476 & 1.536 & 1.720 & 1.741 & 8.7e-08\\
+10 & 5 & 0.02 & 4.57 & 3.3966e-02 & 1.0000 & 2.391 & 11.130 & 1.551 & 12.012 & 2.6e-07\\
+10 & 5 & 0.1 & 14.3 & 1.8476e-01 & 1.0000 & 5.032 & 2.069 & 1.619 & 2.328 & 2.3e-07\\
+10 & 5 & 0.5 & 27.9 & 2.6394e-01 & 1.0001 & 17.780 & 1.453 & 1.928 & 1.656 & 2.5e-08\\
+2 & 1.8 & 0.1 & 0.422 & 4.4252e-03 & 1.0000 & 1.187 & 1.622 & 1.626 & 1.844 & 1.7e-08\\
+2 & 0.2 & 0.1 & 3.8 & 7.7258e-01 & 1.0000 & 2.018 & 3.925 & 1.334 & 2.277 & 2.5e-07\\
+0.5 & 0.4955 & 0.5 & 0.02 & 8.5046e-05 & 1.0000 & 1.008 & 1.617 & 1.580 & 1.801 & 0.0e+00\\
+2 & 1.993 & 0.5 & 0.02 & 2.6467e-05 & 1.0000 & 1.018 & 1.613 & 1.583 & 1.800 & 0.0e+00\\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[h]\centering\scriptsize
+\caption{Maximum depression of $\theta_s$ (FV) when every schedule is given the duration $T^*$.}
+\begin{tabular}{rrrrrrrrr}\toprule
+$B_1$ & $B_2$ & $t_s$ & instant & optimum & sqrt & linear & exp & cosine\\\midrule
+0.5 & 0.25 & 0.02 & 8.99e-03 & 1.9e-08 & 6.04e-04 & 2.66e-03 & 1.81e-03 & 4.25e-03\\
+0.5 & 0.25 & 0.1 & 1.95e-02 & 5.1e-08 & 1.12e-03 & 5.25e-03 & 3.87e-03 & 8.56e-03\\
+0.5 & 0.25 & 0.5 & 2.64e-02 & 5.6e-08 & 9.10e-04 & 3.80e-03 & 7.20e-03 & 8.17e-03\\
+2 & 1 & 0.02 & 2.93e-02 & 7.9e-08 & 1.93e-03 & 8.84e-03 & 5.90e-03 & 1.40e-02\\
+2 & 1 & 0.1 & 5.12e-02 & 1.8e-07 & 2.40e-03 & 1.35e-02 & 1.04e-02 & 2.22e-02\\
+2 & 1 & 0.5 & 4.51e-02 & 8.7e-08 & 4.60e-03 & 5.55e-03 & 1.32e-02 & 1.30e-02\\
+10 & 5 & 0.02 & 6.15e-02 & 2.6e-07 & 3.38e-03 & 1.83e-02 & 1.13e-02 & 2.83e-02\\
+10 & 5 & 0.1 & 5.95e-02 & 2.3e-07 & 2.84e-03 & 1.22e-02 & 1.17e-02 & 2.09e-02\\
+10 & 5 & 0.5 & 2.82e-02 & 2.5e-08 & 4.38e-03 & 2.49e-03 & 8.12e-03 & 6.63e-03\\
+2 & 1.8 & 0.1 & 2.08e-03 & 1.7e-08 & 7.96e-05 & 3.79e-04 & 6.87e-04 & 8.06e-04\\
+2 & 0.2 & 0.1 & 2.10e-01 & 2.5e-07 & 1.30e-02 & 3.31e-02 & 2.91e-02 & 5.33e-02\\
+0.5 & 0.4955 & 0.5 & 7.25e-06 & 0.0e+00 & 1.96e-08 & 1.51e-06 & 2.65e-06 & 3.16e-06\\
+2 & 1.993 & 0.5 & 2.01e-06 & 0.0e+00 & 1.52e-08 & 5.80e-07 & 1.02e-06 & 1.22e-06\\
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{figures/fig8_family_minimum_durations.pdf}
+\caption{(a) Weak regime: FV minimal durations reproduce the Abel constants to within 2\%. (b) Finite amplitude: no shape beats $T^*$, and the asymptotically optimal square-root ramp can need up to $17.8\,T^*$.}\label{fig:fam}\end{figure}
+
+\begin{figure}[h]\centering\includegraphics[width=0.6\textwidth]{figures/fig9_depression.pdf}
+\caption{Depression against ramp duration ($B_1=2\to1$, $t_s=0.1$). The exact optimum is the shortest reversal-free schedule, but for durations below $T^*$ it does not minimise the depression; that is a different problem.}\label{fig:dep}\end{figure}
+
+\textbf{Findings.} (i) The exact optimum's FV minimal duration equals $T^*$ to within $1.2\times10^{-4}$ in all 13 cases, and its hold drift is $\le2.6\times10^{-7}$. (ii) No family beats $T^*$. (iii) Weak regime ($\lambda_w=0.02$): the FV ratios agree with $c_g/(\pi^2/4)$ to within 0.6\% (linear, exponential, cosine) and 1.8\% (square root). (iv) At finite amplitude the ranking changes. The square-root ramp is limited by its infinite initial rate: it needs $T\ge\pi\varepsilon^2/4$ exactly, which exceeds $T^*$ by up to $17.6\times$ when $\varepsilon$ is large. No standard shape is uniformly best: the front-loaded exponential ramp is best for short first stages ($t_s=0.02$: 1.47--1.55 $T^*$), the linear ramp for long ones ($t_s=0.5$, $B_1\ge2$: 1.45--1.54 $T^*$), and the square-root ramp near the weak limit; linear and cosine ramps need up to 14 $T^*$ for short first stages. (v) Give every schedule the duration $T^*$ and only the optimum avoids reversal (depression $\le2.6\times10^{-7}$ against $10^{-3}$--$2\times10^{-1}$).
+
+\subsection{Rate constraint}\label{sec:rate}
+\begin{table}[h]\centering\scriptsize
+\caption{Exact (FV) rate-limited candidate. Ratio $T_R/T^*$ vs.\ the weak law $f(\lambda)$; drawdown; worst $\dot B/R$ on the hold arc ($-1$ means pure ramp).}
+\begin{tabular}{lrrrrrr}\toprule
+case & $\lambda$ & $T_R/T^*$ & $f(\lambda)$ & diff. & drawdown & min $\dot B/R$\\\midrule
+baseline & 0.2 & 5.003 & 5.000 & 0.1\% & 0.0e+00 & -1.000\\
+baseline & 0.4 & 2.516 & 2.500 & 0.6\% & 0.0e+00 & -0.981\\
+baseline & 0.62 & 1.832 & 1.613 & 13.5\% & 0.0e+00 & -0.976\\
+baseline & 1 & 1.419 & 1.215 & 16.8\% & 0.0e+00 & -0.986\\
+baseline & 2 & 1.126 & 1.052 & 7.0\% & 0.0e+00 & -0.966\\
+baseline & 5 & 1.021 & 1.008 & 1.3\% & 0.0e+00 & -0.958\\
+baseline & 20 & 1.002 & 1.001 & 0.2\% & 0.0e+00 & -0.908\\
+$B_1=$0.5 & 0.2 & 5.003 & 5.000 & 0.1\% & 0.0e+00 & -1.000\\
+$B_1=$0.5 & 0.4 & 2.501 & 2.500 & 0.0\% & 0.0e+00 & -1.000\\
+$B_1=$0.5 & 0.62 & 1.615 & 1.613 & 0.1\% & 0.0e+00 & -0.982\\
+$B_1=$0.5 & 1 & 1.205 & 1.215 & -0.8\% & 0.0e+00 & -0.979\\
+$B_1=$0.5 & 2 & 1.047 & 1.052 & -0.4\% & 0.0e+00 & -0.978\\
+$B_1=$0.5 & 5 & 1.007 & 1.008 & -0.1\% & 0.0e+00 & -0.918\\
+$B_1=$0.5 & 20 & 1.001 & 1.001 & 0.0\% & 0.0e+00 & -0.880\\
+$B_1=$10 & 0.2 & 5.003 & 5.000 & 0.1\% & 0.0e+00 & -1.000\\
+$B_1=$10 & 0.4 & 2.501 & 2.500 & 0.0\% & 0.0e+00 & -1.000\\
+$B_1=$10 & 0.62 & 1.685 & 1.613 & 4.5\% & 0.0e+00 & -0.991\\
+$B_1=$10 & 1 & 1.306 & 1.215 & 7.5\% & 0.0e+00 & -0.990\\
+$B_1=$10 & 2 & 1.066 & 1.052 & 1.4\% & 0.0e+00 & -0.978\\
+$B_1=$10 & 5 & 1.007 & 1.008 & -0.1\% & 0.0e+00 & -0.976\\
+$B_1=$10 & 20 & 1.001 & 1.001 & 0.0\% & 0.0e+00 & -0.931\\
+weak & 0.4 & 2.501 & 2.500 & 0.0\% & 0.0e+00 & -1.000\\
+weak & 0.8 & 1.344 & 1.345 & -0.1\% & 0.0e+00 & -0.984\\
+weak & 1 & 1.214 & 1.215 & -0.0\% & 0.0e+00 & -0.989\\
+weak & 2 & 1.052 & 1.052 & 0.0\% & 0.0e+00 & -0.969\\
+weak & 5 & 1.009 & 1.008 & 0.0\% & 0.0e+00 & -0.974\\
+weak & 0.4 & 2.501 & 2.500 & 0.0\% & 0.0e+00 & -1.000\\
+weak & 0.8 & 1.343 & 1.345 & -0.1\% & 0.0e+00 & -0.984\\
+weak & 1 & 1.213 & 1.215 & -0.1\% & 0.0e+00 & -0.988\\
+weak & 2 & 1.051 & 1.052 & -0.1\% & 0.0e+00 & -0.991\\
+weak & 5 & 1.009 & 1.008 & 0.0\% & 0.0e+00 & -0.988\\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[h]\centering\scriptsize
+\caption{Rate-feasible competitors at the baseline (minimal admissible end time / $T^*$) vs.\ the candidate.}
+\begin{tabular}{rlrr}\toprule $\lambda$ & competitor & competitor & candidate\\\midrule
+1 & line R then sqrt & 1.778 & 1.419\\
+1 & line R then optimal & 2.185 & 1.419\\
+1 & linear slower & 2.671 & 1.419\\
+2 & line R then sqrt & 1.417 & 1.126\\
+2 & line R then optimal & 1.743 & 1.126\\
+2 & linear slower & 2.671 & 1.126\\
+\bottomrule\end{tabular}\end{table}
+The candidate is admissible in all 31 runs (no drawdown; $\dot B\ge-0.992R$ on the hold arc). In the weak regime $T_R/T^*$ matches $f(\lambda)$ to 0.2\%. At finite amplitude ($\Delta/B_1=0.5$) it exceeds $f(\lambda)$ by up to 17\% near $\lambda\approx1$, as expected outside the weak regime. No competitor was shorter.
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{figures/fig10_rate_constraint.pdf}
+\caption{(a) Rate-limited minimum duration: weak law and FV. (b) Weak-limit optimal schedules: ramp at the maximal rate, then hold.}\end{figure}
+
+\subsection{Acceptance criteria}
+\begin{tabular}{lp{9cm}l}\toprule
+C1 routes $\le10^{-8}$ & max $2\times10^{-13}$ & pass\\
+C2 hold drift & $\le2.6\times10^{-7}$ (13 cases); baseline $6.2\times10^{-7},1.7\times10^{-7},6.1\times10^{-8}$ for $N=400,800,1600$; no post-hold decrease & pass\\
+C3 compressed optimum & FV minimal duration $=T^*$ within $1.2\times10^{-4}$ & pass\\
+C4 families & none below $T^*$; weak regime within 0.6\% (1.8\% for square root) of Abel constants & pass\\
+C5 weak law & exponent 0.992--0.998; $|T^*/\tau^*-\pi^2/4|\le1.0\times10^{-3}$ at $\lambda_w=10^{-3}$ & pass\\
+C6 Neumann law & error $\le4\times10^{-14}$ at $10^{-4}B_1$, decreasing to round-off & pass\\
+C7 rate limit & admissible; weak regime within 0.2\%; no shorter competitor & pass\\
+C8 $\pi^2/4$ global & minimum over grid 2.46740 (exploratory) & holds on grid\\
+C9 FV vs.\ semi-analytical & 13 cases within $1.2\times10^{-4}$ & pass\\\bottomrule
+\end{tabular}
+
+\section{Phase 4: engineering demonstration (model computations)}
+Two constant-property, one-dimensional cases; times in seconds.
+\begin{itemize}
+\item \textbf{PLA slab, fan shut-down} (manuscript Scenario B: 4~mm, $h$ 500$\to$5~W\,m$^{-2}$K$^{-1}$, switch at 10~s, $T_0=25$~$^\circ$C, $T_\infty=100$~$^\circ$C). An instantaneous switch causes a 39.5~K surface drop. The exact optimum completes the transition in 291~s with no reversal; the shortest reversal-free standard ramps need 880~s (exponential), 896~s (cosine), 1\,090~s (linear) and 1\,164~s (square root), so the optimum is 3.0--4.0 times faster. With a fan limited to $-50$~W\,m$^{-2}$K$^{-1}$s$^{-1}$ the rate-limited optimum takes 291.5~s. A linear ramp at that maximal rate (9.9~s) is not admissible.
+\item \textbf{Steel plate, water-to-air transition} (10~mm half-thickness, $k=30$, $\rho c=4.68$~MJ\,m$^{-3}$K$^{-1}$, $h$ 3\,000$\to$100, after 3~s of water cooling from 850~$^\circ$C, $T_\infty=30$~$^\circ$C). In this cooling problem the reversal is the familiar surface re-reddening: 151~K for an instantaneous switch (linear model, no phase change or boiling). The exact optimum completes the transition in 19.9~s without re-reddening, against 27.0~s (exponential), 51~s (cosine), 75~s (square root) and 146~s (linear): 1.4--7.3 times faster. With a $-1\,000$~W\,m$^{-2}$K$^{-1}$s$^{-1}$ actuator limit, 20.2~s.
+\end{itemize}
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{figures/fig11_engineering_demo.pdf}
+\caption{Engineering demonstration (model). Top: convection schedules. Bottom: surface temperatures for an instantaneous switch, a linear ramp of duration $T^*$, the exact optimum, and the shortest reversal-free linear ramp.}\end{figure}
+\textbf{Experimental validation.} No suitable measured data (surface-temperature histories under a recorded, time-varying convection coefficient) were accessible; published re-reddening studies report rebounds under abrupt or uncontrolled transitions. Nothing above is an experiment, and the demonstrations inherit the model's limits: constant properties, linear Robin exchange, no boiling-dependent $h$, no radiation non-linearity, no phase change, and a known, actuated $h(t)$ (in practice $h$ responds to flow with its own dynamics).
+
+\section{Decision gate}
+\begin{tabular}{p{3.6cm}p{2.1cm}p{10.0cm}}\toprule
+Condition & Status & Basis\\\midrule
+Optimality mathematically established & \textbf{yes} (exact, unconstrained); \textbf{weak-limit only} (rate-limited) & Theorem~\ref{thm:exact} (lower bound, optimum, uniqueness, existence) proved by comparison; Theorems~\ref{thm:weak}, \ref{thm:neu}, \ref{thm:rate} and Prop.~\ref{prop:abel} proved. Finite-amplitude rate-limited optimality and the global $\pi^2/4$ bound are conjectures backed by numerics.\\
+Literature gap survives & \textbf{yes, moderately} & No equivalent theorem found; closest is state-constrained minimal time (Lohéac--Trélat--Zuazua), with a different constraint, control and target. Ingredients classical.\\
+Independent verification & \textbf{yes} & C1--C7 and C9 pass after two disclosed protocol changes; C8 holds on the grid.\\\bottomrule
+\end{tabular}
+
+\medskip\textbf{Outcome:} the gate's conditions are met for the unconstrained problem and for the weak-limit rate-constrained problem. Compared with dossier~I this result is stronger for IJHMT. It delivers a new capability, the shortest reversal-free transition schedule computable from the pre-switch state, with a uniqueness proof, plus a practical finding (square-root and linear ramps can be an order of magnitude slower). Two gaps remain before an IJHMT submission: (1) no experimental validation (a controlled-convection rebound experiment or published data with recorded $h(t)$); (2) the finite-amplitude rate-limited optimum is not proved. Manuscript drafting was not started; whether to draft now and frame (1) as future work, or to seek data first, is the authors' decision.
+
+\section{Reproducibility}
+Folder \texttt{phase2\_switching}: \texttt{optimal.py} (hold coefficient, $T^*$, Abel constants, rate law), \texttt{fv\_sched.py} (independent FV with hold mode), \texttt{exp\_exact.py}, \texttt{exp\_fv.py}, \texttt{demo.py}, \texttt{figures\_switching.py}, JSON results, pre-registration with addendum and deviation note. Dossier~I, its code, results and failed tests are unchanged.
+\end{document}

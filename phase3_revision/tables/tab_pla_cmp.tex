@@ -1,0 +1,12 @@
+\begin{tabular}{lrrrrrrrr}\toprule
+ & \multicolumn{4}{c}{Specimen A (5 mm)} & \multicolumn{4}{c}{Specimen B (10 mm)}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Rate limit $R$ & \multicolumn{2}{c}{2} & \multicolumn{2}{c}{0.1} & \multicolumn{2}{c}{2} & \multicolumn{2}{c}{0.1}\\
+Criterion & strict & 0.1 K & strict & 0.1 K & strict & 0.1 K & strict & 0.1 K\\\midrule
+exact limit $T^*$ & \multicolumn{4}{c}{220 (no rate limit)} & \multicolumn{4}{c}{591 (no rate limit)}\\
+near-optimal candidate & 221 & 215 & 392 & 370 & 593 & 576 & 865 & 846\\
+square root & 304 & 223 & 424 & 370 & 1237 & 939 & 1237 & 939\\
+exponential ($k=3$) & 315 & 285 & 549 & 370 & 1155 & 1029 & 1155 & 1030\\
+cosine & 444 & 380 & 444 & 370 & 1794 & 1561 & 1794 & 1561\\
+linear & 579 & 357 & 579 & 370 & 2359 & 1513 & 2359 & 1513\\
+\bottomrule\end{tabular}

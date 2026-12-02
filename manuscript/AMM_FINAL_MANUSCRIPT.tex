@@ -1,0 +1,567 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,longtable,array,tabularx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{setspace,lineno,enumitem,placeins}
+\usepackage[font=small,labelfont=bf]{caption}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2.5em}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.8}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcommand{\ub}{\bar u_0}
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+\begin{document}
+\begin{titlepage}
+\begin{center}
+{\LARGE\bfseries Exact Minimum-Time Robin Boundary Control of Heat Conduction under Surface-Temperature Monotonicity Constraints\par}
+\vspace{1.2em}
+{\large Sakib Shahrear Avro\par}
+\vspace{0.4em}
+Department of Aerospace and Mechanical Engineering, The University of Texas at El Paso, El Paso, Texas, USA\\
+Corresponding author: Sakib Shahrear Avro, \texttt{ssavro@miners.utep.edu}
+\end{center}
+\vspace{1.0em}
+\noindent\textbf{Highlights}
+\begin{itemize}
+\item Exact minimum time for lowering a Robin coefficient without surface reversal
+\item The unique globally optimal schedule holds the surface temperature constant
+\item Singular asymptotic speed limits for weak switches and near-insulation targets
+\item Explicit rate-constrained optimum in the weak-switch limit via Abel inversion
+\item Independent LP and NLP optimal-control computations reproduce the theory
+\end{itemize}
+\vspace{0.6em}
+\noindent\textbf{Abstract}\par
+\noindent Abruptly lowering a convective (Robin) coefficient while heat flows through a solid reverses the surface temperature, e.g.\ the rebound of water-cooled steel. This paper determines how fast the coefficient can be lowered from $B_1$ to $B_2$ without reversal, and by which schedule. Models with prescribed coefficient histories evaluate given schedules, and numerical optimization of Robin coefficients returns local tracking solutions; neither yields this minimum time. For a slab, the comparison principle shows that every reversal-free schedule lies pointwise above the hold coefficient $B_D$, which keeps the surface temperature constant. The minimum duration $T^*$ is therefore the root of $B_D(T^*)=B_2$, and $\max(B_D,B_2)$ is the unique optimal schedule. Supporting asymptotics give $T^*\to(\pi^2/4)\times$ the dip time of an abrupt switch for weak switches and logarithmic growth near insulation; under a rate bound, Abel inversion gives an explicit weak-limit optimum. A finite-volume solver and a transcription solved as linear feasibility problems reproduce $T^*$, with Richardson-extrapolated gaps within 0.03\% in four regimes; the weak case is pre-asymptotic ($-1.30$\%), and the independent replay for 10~mm PLA exceeded the reversal tolerance. In computational steel and PLA demonstrations with a rate-limited actuator, the resulting schedule shortens the strict reversal-free transition by 23.7--48.6\% relative to the best standard ramp. Applied open loop under parameter uncertainty, frozen schedules exceeded a 0.1~K rebound on 0.1--0.8\% of independent samples (candidate: 0.3\% and 0.8\%). No physical experiment was performed.
+
+\vspace{0.6em}
+\noindent\textbf{Keywords:} bilinear boundary control; Robin coefficient; minimum-time control; state constraint; comparison principle; direct transcription
+\end{titlepage}
+
+\onehalfspacing
+
+\section{Introduction}\label{sec:intro}
+Many thermal processes lower the convective heat-transfer coefficient on a surface while heat is still flowing through the solid: a fan is switched off, a part leaves a forced-air zone, or spray or laminar water cooling ends and the product continues in air. If the coefficient falls abruptly, the surface temperature reverses. Heat conducted from the interior is no longer removed at the previous rate, so during heating the surface temperature dips before it recovers, and during cooling it rises. In steel processing this rise is the surface rebound, or re-reddening, observed after accelerated or interrupted cooling \cite{Liu2008,Xu2021}; it affects microstructure and residual stress and complicates pyrometer-based control. A reversal can be avoided by lowering the coefficient gradually, but how gradually, and along which path, has so far been settled by trial simulations.
+
+Transient conduction with a time-dependent heat-transfer coefficient has a long analytical history. Solutions for prescribed coefficient histories have been obtained by integral-equation, averaging, successive-approximation, shifting-function and eigenfunction methods \cite{CarslawJaeger,Postolnik1970,Lyubov1969,Chen2010,Chiba2018}, recently for multilayer plates with linear, exponential and cosine histories \cite{Zhou2026}. Small-Biot asymptotics separate the diffusive and lumped time scales \cite{Bautista2005,Kaneko2024}, and the inverse problem of estimating an unknown coefficient history from temperature data is well developed \cite{Beck1985,daSilva2021}. In all of these works the coefficient history is given or is to be identified; it is not a decision variable.
+
+With the heat-transfer coefficient as the control, the problem becomes a bilinear boundary-control problem. Existing studies optimize such a coefficient for tracking objectives and derive existence results, optimality conditions or locally convergent algorithms \cite{Lenhart1993,Homberg2013,CasasMateos2026}. Minimal-time problems for the heat equation have been studied with additive controls, under control-norm bounds \cite{Micu2012}, unilateral state or control constraints \cite{Loheac2017,Pighin2018} and passive Robin exchange \cite{Huntul2026}; distributed control of nonlinear conduction models \cite{Menezes2026} and the optimization of thermal load histories \cite{Friedlich2024} are further neighbours (Table~\ref{tab:lit}). None of these settings answers the present question. Prescribed-coefficient solutions evaluate a schedule but do not select one; numerical optimization of a Robin coefficient returns local solutions of tracking problems and gives no certificate that a shorter reversal-free schedule does not exist; and minimal-time results concern controls that enter linearly and constraints on the control or the state, not on the time derivative of the boundary trace.
+
+This paper answers the following question for a homogeneous slab: \emph{what is the shortest time in which the convection coefficient can be lowered from $B_1$ to $B_2$ without any reversal of the surface temperature, and which schedule attains it?} The heat equation, the comparison principle, inverse heat conduction and Abel inversion are all classical; the contribution lies in their combination for this problem. The one-sided monotonicity constraint and the comparison principle order every admissible schedule above a single computable coefficient, which yields an exact constructive characterization of the minimum time, a globally optimal schedule and its uniqueness.
+
+The central result is Theorem~\ref{thm:exact} (Section~\ref{sec:exact}): every reversal-free schedule satisfies the pointwise bound $B\ge B_D$, where $B_D$ is the coefficient that holds the surface temperature at its value at the start of the transition; the minimum duration $T^*$ is the root of $B_D(T^*)=B_2$; and $\max(B_D,B_2)$ is the unique optimal schedule. Three developments support it. Asymptotic limits show how $T^*$ scales for weak switches and near insulation (Section~\ref{sec:asym}). Abel inversion gives the admissible durations of standard ramp shapes and, for an actuator with a bounded rate, an explicit optimum in the weak limit (Section~\ref{sec:actu}). Two independent discretizations, a finite-volume solver and a direct transcription of the minimum-time problem, test these results without using them (Section~\ref{sec:num}). Section~\ref{sec:demo} applies the results to computational steel and PLA demonstrations, including an uncertainty assessment and its failures, and discusses their significance and limitations; Section~\ref{sec:concl} concludes. Throughout, three kinds of claim are kept apart: \emph{exact} statements are proved; \emph{numerical} statements rest on computation with stated tolerances; and \emph{practical} statements about a measurable rebound under parameter uncertainty rest on finite samples and are not worst-case guarantees.
+
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Closest prior work and the present problem. ``Local'' guarantees are first- or second-order optimality conditions or local convergence of an algorithm.}\label{tab:lit}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.25cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X}\toprule
+Work & Control variable & Objective & Constraints & Guarantee & Distinction from the present work\\\midrule
+\cite{CarslawJaeger,Postolnik1970,Lyubov1969,Chen2010,Chiba2018,Zhou2026} & none (prescribed $h(t)$) & --- & --- & analytical or semi-analytical solution & evaluates a given schedule; no selection or optimality\\
+\cite{Beck1985,daSilva2021} & none (unknown $h(t)$ estimated) & data misfit & --- & identifiability, estimation accuracy & inverse problem; the schedule is not designed\\
+\cite{Lenhart1993} & convective heat-transfer coefficient (bilinear) & tracking + control cost & control bounds & existence; necessary conditions & tracking objective; no minimum time or state-derivative constraint\\
+\cite{Homberg2013} & heat-transfer coefficient in a dynamic boundary condition (bilinear) & boundary-temperature tracking + regularization & box constraints & existence; first- and second-order conditions (local) & as above; local guarantees only\\
+\cite{CasasMateos2026} & boundary coefficient, semilinear PDE (bilinear) & tracking + regularization & box constraints & second-order conditions; local quadratic SQP convergence & local numerical method for tracking\\
+\cite{Micu2012,Loheac2017,Pighin2018} & additive boundary or interior control & minimal time & control norm; unilateral state or control constraints & bang-bang property; positive minimal time & control enters linearly; constraint not on the boundary-trace derivative\\
+\cite{Huntul2026} & boundary heat flux (additive), passive Robin exchange & minimal time to a weighted average temperature & bounded control & estimate of the minimal time & additive control; average-temperature target\\
+\cite{Menezes2026} & distributed control, nonlinear heat-conduction model & optimal-control cost & control set & existence; optimality system & distributed, not boundary-coefficient, control\\
+\cite{Friedlich2024} & heating and rotation-speed histories & maximal von Mises stress & process bounds & numerical (SQP), local & engineering load optimization; no exactness\\
+This work & spatially uniform Robin coefficient $B(t)$ (bilinear) & minimal transition time & $B\in[B_2,B_1]$; non-decreasing surface temperature; optionally $\dot B\ge-R$ & global optimum and uniqueness (Theorem~\ref{thm:exact}); with rate bound: weak limit only (Theorem~\ref{thm:rate}) & ---\\
+\bottomrule\end{tabularx}
+\end{table}
+
+\section{Mathematical formulation}\label{sec:form}
+\subsection{Slab model and admissible schedules}
+A homogeneous slab of thickness $\ell$, density $\rho$, specific heat $c_p$, conductivity $k$ and diffusivity $\alpha=k/\rho c_p$, initially at the uniform temperature $T_0$, is insulated at $X=0$ and exchanges heat at $X=\ell$ with surroundings at $T_\infty$ through a coefficient $h(t_{\rm phys})$ (Fig.~\ref{fig:model}). A plate of thickness $2\ell$ cooled symmetrically on both faces is the same problem, with $\ell$ its half-thickness. With $x=X/\ell$, Fourier time $t=\alpha t_{\rm phys}/\ell^2$, $\theta=(T-T_0)/(T_\infty-T_0)$, $u=1-\theta$ and $B=h\ell/k$,
+\begin{equation}\label{eq:pde}
+u_t=u_{xx}\ (0<x<1,\ t>0),\quad u(x,0)=1,\quad u_x(0,t)=0,\quad u_x(1,t)+B(t)\,u(1,t)=0 .
+\end{equation}
+The formulation covers heating ($T_\infty>T_0$) and cooling ($T_\infty<T_0$). In cooling, a decrease of $\theta_s=1-u(1,t)$ is a rise (rebound) of the physical surface temperature.
+
+The coefficient equals $B_1>0$ on $(0,t_s)$ with $t_s>0$. From $t_s$ on, the schedule $B(t)\ge0$ is free (bounded and piecewise continuous) and must eventually equal the target $B_2$. We write $\tau=t-t_s$, $u_0=u(\cdot,t_s)$, $U_0=u_0(1)$, $p=-u_0''$, $P=p(1)$, $\Delta=B_1-B_2$ and $\varepsilon=\Delta U_0/P$. $U_1(\tau)$ and $P_1(\tau)$ denote the surface deficit and the surface heating rate that the unswitched problem ($B\equiv B_1$) would have at $t_s+\tau$. Before $t_s$ the surface heats monotonically: $0<U_0<1$, $p\ge0$, $P>0$, and $u_0$ is strictly decreasing in $x$ (Appendix~\ref{app:inst}). A list of symbols is given in Supplementary Section~S1.
+
+\begin{definition}\label{def:adm}
+A schedule is \emph{reversal-free} (admissible) if $\theta_s$ is non-decreasing on $[t_s,\infty)$. Its \emph{transition duration} is the least $T\ge0$ such that $B(t_s+\tau)=B_2$ for all $\tau>T$.
+\end{definition}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/figA_model.pdf}
+\caption{Model problem. (a) Slab of thickness $\ell$ with an insulated face at $X=0$ and a convective face at $X=\ell$ with time-dependent coefficient $h(t)$; for a plate cooled symmetrically on both faces, $X=0$ is the mid-plane and $\ell$ the half-thickness. (b) Control problem: $h$ is lowered from $h_1$ to $h_2$ starting at $t_s$; the surface temperature must not reverse, and the actuator may impose a bound $R_h$ on the rate of decrease of $h$.}\label{fig:model}
+\end{figure}
+
+\subsection{Reference case: the abrupt switch}\label{sec:inst}
+For an abrupt switch, $B(t)=B_2<B_1$ on $(t_s,\infty)$, the surface rate after the switch is
+\begin{equation}\label{eq:slope}
+\theta_s'(t_s+\tau)=\int_0^1p(y)\,G_{B_2}(1,y;\tau)\,dy-\Delta U_0\,G_{B_2}(1,1;\tau),
+\end{equation}
+where $G_{B_2}$ is the Robin heat kernel of the slab for the constant coefficient $B_2$. Equation~\eqref{eq:slope} follows from the representation $u(1,\tau)=\int_0^1G_{B_2}(1,y;\tau)u_0(y)\,dy$ by differentiating in $\tau$, using $\partial_\tau G=\partial_{yy}G$ and integrating by parts twice; the boundary term at $y=1$ equals $-\Delta U_0G_{B_2}(1,1;\tau)$ because $u_0'(1)=-B_1U_0$ while $G_{B_2}$ satisfies the Robin condition with $B_2$. As $\tau\to0$, $\theta_s'\sim-\Delta U_0(\pi\tau)^{-1/2}$, so an abrupt switch always produces a reversal. The surface temperature decreases on $(0,\tau^*_{\rm inst})$, increases afterwards and regains $\theta_s(t_s)$ at $\tau_{c,\rm inst}$. That $\theta_s'$ changes sign exactly once, which was stated without proof in earlier unpublished work \cite{Avro2026}, is proved in Lemma~\ref{lem:sign} (Appendix~\ref{app:inst}) from the total positivity of the heat kernel \cite{KarlinMcGregor1959,Karlin1968}. These times set the natural scale for the transition problem. Appendix~\ref{app:inst} proves the following limits, and Fig.~\ref{fig:mech} illustrates the mechanism.
+\begin{proposition}\label{prop:inst}
+(a) As $\Delta\to0$ with $B_1,t_s$ fixed: $\tau^*_{\rm inst}=\frac{\varepsilon^2}{\pi}(1+O(\varepsilon))$ and $\tau_{c,\rm inst}=4\tau^*_{\rm inst}(1+O(\varepsilon))$; the depth of the dip is $P\tau^*_{\rm inst}(1+O(\varepsilon))$.
+(b) As $B_2\to0$: $\tau^*_{\rm inst}=\pi^{-2}\ln(1/B_2)+\pi^{-2}\ln(2\pi^2a_1/\ub)+O(B_2\ln B_2^{-1})$, with $a_1=\int_0^1u_0\cos\pi x\,dx$ and $\ub=\int_0^1u_0\,dx$.
+\end{proposition}
+In dimensional form, (a) reads $t^*_{\rm inst}\simeq\pi^{-1}(\Delta q_s/e\dot T_s)^2$, where $\Delta q_s=(h_1-h_2)(T_\infty-T_s)$ is the drop of surface heat flux, $\dot T_s$ the surface heating rate before the switch and $e$ the effusivity. The dip is a local, semi-infinite-solid effect.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/figB_mechanism.pdf}
+\caption{Mechanism of reversal ($B_1=2\to B_2=1$, $t_s=0.1$; finite-volume solution, $N=400$). (a) After an abrupt switch the surface flux drops while the near-surface gradient persists; heat conducted from the interior lowers $\theta_s$ (a rebound of the physical temperature in cooling) until $\tau^*_{\rm inst}$, and $\theta_s$ regains its initial value at $\tau_{c,\rm inst}$. (b) Under the optimal schedule the surface value is held while the near-surface gradient relaxes. (c) Surface temperature $\theta_s$ and surface flux for both cases; the optimum lowers the flux only as fast as the interior supply allows.}\label{fig:mech}
+\end{figure}
+
+\section{Exact minimum-time analysis}\label{sec:exact}
+This section derives the main result. The minimum time is expressed through a single coefficient, computed from the state at the start of the transition, that every reversal-free schedule must exceed.
+
+\subsection{The hold coefficient}
+Let $w$ solve the heat equation for $\tau>0$ with $w(\cdot,0)=u_0$, $w_x(0,\tau)=0$ and the Dirichlet condition $w(1,\tau)=U_0$, so that the surface temperature is held at its value at the start of the transition. Define the \emph{hold coefficient}
+\begin{equation}\label{eq:BD}
+B_D(\tau)=-\frac{w_x(1,\tau)}{U_0},
+\end{equation}
+the Biot number that, applied as a Robin coefficient, reproduces $w$. With $\mu_n=(n+\frac12)\pi$ and the Dirichlet step-flux kernel
+\begin{equation}\label{eq:K}
+K(\sigma)=\sum_{n\ge0}2e^{-\mu_n^2\sigma}=\frac{1}{\sqrt{\pi\sigma}}\sum_{k\in\mathbb Z}(-1)^ke^{-k^2/\sigma},
+\end{equation}
+$B_D$ has two independent representations, a Volterra (convolution) form and a spectral (eigenfunction) form,
+\begin{align}
+U_0B_D(\tau)&=B_1U_1(\tau)-\int_0^\tau K(\tau-s)\,P_1(s)\,ds, \label{eq:BDvolt}\\
+U_0B_D(\tau)&=\sum_{n\ge0}d_n\mu_n\sin\mu_n\,e^{-\mu_n^2\tau},\qquad d_n=2\int_0^1(u_0-U_0)\cos(\mu_nx)\,dx. \label{eq:BDser}
+\end{align}
+\begin{lemma}[boundary kernel]\label{lem:K}
+The two expressions in \eqref{eq:K} are equal for $\sigma>0$, and
+\begin{gather*}
+0\le(\pi\sigma)^{-1/2}-K(\sigma)\le\frac{2e^{-1/\sigma}}{\sqrt{\pi\sigma}}\le\frac{2}{e\sqrt\pi}<0.415\qquad(0<\sigma\le1),\\
+|K(\sigma)-(\pi\sigma)^{-1/2}|<\pi^{-1/2}<0.565\qquad(\sigma>1).
+\end{gather*}
+\end{lemma}
+\begin{proof}
+For $f(x)=e^{-\pi^2\sigma x^2}$ the Fourier transform $\hat f(\xi)=\int_{\mathbb R}f(x)e^{-2\pi i\xi x}dx$ equals $(\pi\sigma)^{-1/2}e^{-\xi^2/\sigma}$. Poisson summation for the shifted lattice and the symmetry of $f$ give
+\[
+2\sum_{n\ge0}e^{-\mu_n^2\sigma}=\sum_{n\in\mathbb Z}f(n+\tfrac12)=\sum_{k\in\mathbb Z}(-1)^k\hat f(k),
+\]
+which is the identity. Hence $(\pi\sigma)^{1/2}K-1=2\sum_{k\ge1}(-1)^ke^{-k^2/\sigma}$, an alternating series whose terms decrease in magnitude. Its sum therefore lies between the first term, $-2e^{-1/\sigma}$, and $0$. This gives the first bound; $\sigma^{-1/2}e^{-1/\sigma}$ is increasing for $\sigma<2$, so its value at $\sigma=1$ bounds it on $(0,1]$. For $\sigma>1$ both $K(\sigma)$ and $(\pi\sigma)^{-1/2}$ lie in $[0,\pi^{-1/2})$: $K$ is positive and decreasing by its series, and $K(1)<\pi^{-1/2}$ by the first bound. The difference of two numbers in this interval is smaller than $\pi^{-1/2}$.
+\end{proof}
+\begin{lemma}\label{lem:BD}
+$B_D$ is continuous on $[0,\infty)$, $B_D(0)=B_1$, $B_D$ is strictly decreasing, and $B_D(\tau)=\frac{\pi D_0}{U_0}e^{-\pi^2\tau/4}\bigl(1+O(e^{-2\pi^2\tau})\bigr)\to0$, where $D_0=\tfrac12d_0>0$.
+\end{lemma}
+\begin{proof}
+$w-u^{(1)}$, with $u^{(1)}$ the unswitched solution, has zero initial data and the Dirichlet datum $g=U_0-U_1$ at $x=1$, with $g(0)=0$ and $g'=P_1$. Duhamel's principle with the Dirichlet step response, whose boundary flux is $K$, gives \eqref{eq:BDvolt}; Lemma~\ref{lem:K} gives the two forms of $K$ and the bound on its singular part. Since $U_1$, $P_1$ are smooth on $[0,\infty)$, $B_D$ is continuous with $B_D(0)=B_1$. The eigen-expansion of $w-U_0$ gives \eqref{eq:BDser} and the decay; $d_0>0$ because $u_0>U_0$ on $[0,1)$. For strict decrease, $z=w_\tau$ solves the heat equation with $z(1,\cdot)=0$, $z_x(0,\cdot)=0$ and $z(\cdot,0)=u_0''=-p\le0$, $p\not\equiv0$. Hence $z<0$ in $(0,1)\times(0,\infty)$, and Hopf's lemma gives $z_x(1,\tau)>0$, i.e.\ $\frac{d}{d\tau}\bigl(-w_x(1,\tau)\bigr)<0$.
+\end{proof}
+
+\subsection{Minimum time and optimal schedule}\label{sec:thm}
+\begin{theorem}[speed limit and optimal schedule]\label{thm:exact}
+Let $B_1>0$, $t_s>0$ and $0<B_2<B_1$, and let $T^*>0$ be the unique root of $B_D(T^*)=B_2$.
+\begin{enumerate}[label=(\roman*)]
+\item Every reversal-free schedule satisfies $B(t_s+\tau)\ge B_D(\tau)$ at every $\tau>0$ where $B$ is continuous.
+\item Consequently every reversal-free schedule has transition duration $T\ge T^*$.
+\item The schedule $B_{\rm opt}(t_s+\tau)=\max\{B_D(\tau),B_2\}$ is reversal-free and non-increasing. Under it $\theta_s$ is constant on $[t_s,t_s+T^*]$ and non-decreasing afterwards.
+\item $B_{\rm opt}$ is the only reversal-free schedule (up to values at its discontinuities) whose duration is $T^*$.
+\item If $B_2=0$, no reversal-free schedule has a finite duration; if $B_2\ge B_1$, $T^*=0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Let $r(\tau)=u(1,t_s+\tau)$. By the strong maximum principle $r>0$, and reversal-freedom means that $r$ is non-increasing with $r(0)=U_0$. The difference $v=w-u$ solves the heat equation with $v(\cdot,0)=0$, $v_x(0,\cdot)=0$ and boundary value $v(1,\tau)=g(\tau):=U_0-r(\tau)$, which is non-negative and non-decreasing. The maximum principle gives $v(x,\tau)\le\max_{[0,\tau]}g=g(\tau)=v(1,\tau)$, so $v_x(1,\tau)\ge0$ wherever the derivative exists. Therefore
+\[
+B(\tau)\,r(\tau)=-u_x(1,\tau)=-w_x(1,\tau)+v_x(1,\tau)\ge U_0B_D(\tau)\ge r(\tau)\,B_D(\tau),
+\]
+using $r\le U_0$ and $B_D\ge0$. Division by $r>0$ gives the claim.
+(ii) If $B=B_2$ for $\tau>T$, then (i) gives $B_2\ge B_D(\tau)$ for all $\tau>T$. Since $B_D$ is continuous and strictly decreasing, $T\ge T^*$.
+(iii) On $[0,T^*]$, $w$ satisfies the Robin condition with coefficient $B_D$, so by uniqueness $u=w$ and $\theta_s$ is constant. The schedule is continuous at $T^*$. For $\tau>T^*$, $q=\theta_t$ solves the heat equation with $q_x(1)+B_2q(1)=0$, $q_x(0)=0$ and $q(\cdot,T^*)=-w_\tau(\cdot,T^*)=-z\ge0$; positivity of the Robin semigroup gives $q\ge0$, hence $\theta_s'\ge0$. Monotonicity of $B_{\rm opt}$ follows from Lemma~\ref{lem:BD}.
+(iv) Let a reversal-free schedule have duration $T^*$. If $r(\tau_0)<U_0$ for some $\tau_0<T^*$, then $r<U_0$ on $[\tau_0,\infty)$. For $\tau>T^*$, the chain in (i) gives $B_2r(\tau)\ge U_0B_D(\tau)$; letting $\tau\downarrow T^*$ yields $B_2r(T^*)\ge U_0B_2$, i.e.\ $r(T^*)\ge U_0$, a contradiction. Hence $r\equiv U_0$ on $[0,T^*]$, $u=w$ there by uniqueness of the Dirichlet problem, and $B=-w_x(1)/U_0=B_D$.
+(v) By Lemma~\ref{lem:BD}, $B_D>0$ for all $\tau$, so $B_2=0$ is never reached. For $B_2\ge B_1$ the instantaneous change to $B_2$ is reversal-free: in Eq.~\eqref{eq:slope} $\Delta\le0$, $p\ge0$ (Appendix~\ref{app:inst}) and $G_{B_2}>0$, so $\theta_s'>0$.
+\end{proof}
+
+\begin{remark}[physical interpretation]\label{rem:phys}
+The fastest reversal-free transition keeps the surface temperature exactly constant while the coefficient is lowered and stops lowering it once the target is reached. Holding a surface temperature by adjusting the boundary flux is the classical inverse-conduction task \cite{Beck1985}; Theorem~\ref{thm:exact} shows that, among all coefficient schedules, this policy is also time-optimal and unique. It is computable before the transition from the pre-transition state alone, through Eq.~\eqref{eq:BDvolt} or~\eqref{eq:BDser}, at the cost of one scalar root-finding for $T^*$. Raising the coefficient above $B_1$ never helps, since (i) holds for every non-negative schedule. The bound (i) is necessary but not sufficient: a schedule may satisfy $B\ge B_D$ everywhere and still reverse (Fig.~\ref{fig:theorem}a).
+\end{remark}
+
+Theorem~\ref{thm:exact} rests on an ordering, not on convexity. The constraint forbids any decrease of $\theta_s$, and the coefficient can only be lowered by lowering the outward flux. At every instant the largest flux reduction compatible with the constraint is the one that keeps $\theta_s$ exactly constant, and any schedule that has let $\theta_s$ rise has, by the comparison principle, an outward flux at least as large relative to its surface value as the hold flux (proof of part~(i)). Lowering the coefficient as far as allowed now therefore never restricts what is allowed later, which is why the greedy hold policy is globally optimal and unique. Figure~\ref{fig:theorem} shows the bound and the resulting minimum time.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/figC_theorem.pdf}
+\caption{The exact minimum time ($B_1=2$, $t_s=0.1$). (a) The hold coefficient $B_D(\tau)$ is a pointwise lower bound for every reversal-free schedule (Theorem~\ref{thm:exact}(i)); a schedule that enters the shaded region reverses. The optimum $\max(B_D,B_2)$ reaches $B_2=1$ at $T^*$. The linear ramp of the same duration lies above $B_D$ throughout and therefore satisfies the necessary bound; it nevertheless reverses (finite-volume depression $1.35\times10^{-2}$, Supplementary Table~S4), because by Theorem~\ref{thm:exact}(iv) the optimum is the only reversal-free schedule of duration $T^*$. (b) $T^*$ against $B_2/B_1$ for three switching times; no reversal-free schedule has a duration below the curve.}\label{fig:theorem}
+\end{figure}
+
+\subsection{Asymptotic limits}\label{sec:asym}
+The hold coefficient falls only as fast as the interior can stop supplying heat to the surface. At early times the supply is that of a semi-infinite solid, so $B_D$ decreases like $\sqrt\tau$; at late times it decays exponentially on the conduction time of the slab. The minimum time is set by whichever phase reaches $B_2$, and the two limits below quantify the two phases. They are supporting results: Theorem~\ref{thm:exact} does not depend on them.
+
+\begin{theorem}[weak switch]\label{thm:weak}
+For fixed $B_1,t_s$ and $\Delta\to0$,
+\[
+B_D(\tau)=B_1-\frac{2P}{U_0}\sqrt{\frac{\tau}{\pi}}+O(\tau),\qquad T^*=\frac{\pi}{4}\varepsilon^2\bigl(1+O(\varepsilon)\bigr),
+\]
+\[
+\sup_{0\le\tau\le T^*}\frac{\bigl|B_{\rm opt}-(B_1-\Delta\sqrt{\tau/T^*})\bigr|}{\Delta}=O(\varepsilon).
+\]
+Hence $T^*/\tau^*_{\rm inst}\to\pi^2/4$ and $T^*/\tau_{c,\rm inst}\to\pi^2/16$. The bound is sharp: $B_{\rm opt}$ attains it and, by Theorem~\ref{thm:exact}, nothing does better.
+\end{theorem}
+\begin{proof}
+In \eqref{eq:BDvolt}, $B_1(U_0-U_1)=O(\tau)$. With $|K-(\pi\sigma)^{-1/2}|<0.415$ for $\sigma\le1$ (Lemma~\ref{lem:K}; $T^*\to0$ as $\Delta\to0$) and $|P_1-P|\le M_1\tau$ for a constant $M_1$, the convolution equals $2P\sqrt{\tau/\pi}+O(\tau)$. Setting $B_D(T^*)=B_2$ gives $\Delta=\frac{2P}{U_0}\sqrt{T^*/\pi}+O(T^*)$. The ratios follow from Proposition~\ref{prop:inst}(a).
+\end{proof}
+In dimensional form the weak-switch limit reads
+\begin{equation}\label{eq:dimweak}
+t^*_{\rm min}\simeq\frac{\pi}{4}\Bigl(\frac{\Delta q_s}{e\,\dot T_s}\Bigr)^2,\qquad h_{\rm opt}(t_{\rm phys})\simeq h_1-\frac{2e\,\dot T_s}{T_\infty-T_s}\sqrt{\frac{t_{\rm phys}-t_{s,\rm phys}}{\pi}},
+\end{equation}
+where $t_{s,\rm phys}$ is the physical start time of the transition. The optimal reduction of the surface flux grows like the square root of time, which is the flux history that produces a linearly rising surface temperature in a semi-infinite solid \cite{CarslawJaeger}; it cancels the pre-existing heating trend.
+
+\begin{theorem}[near-insulation limit]\label{thm:neu}
+As $B_2\to0$, $T^*=\dfrac{4}{\pi^2}\ln\dfrac{\pi D_0}{U_0B_2}+O(B_2^{8})$. With Proposition~\ref{prop:inst}(b), $T^*/\tau^*_{\rm inst}\to4$, logarithmically slowly.
+\end{theorem}
+\begin{proof}
+By \eqref{eq:BDser} and Lemma~\ref{lem:BD} the next mode is smaller by $e^{-2\pi^2\tau}$, and $e^{-\pi^2T^*/4}\asymp B_2$.
+\end{proof}
+The two limits differ. Near insulation the hold flux decays on the conduction time $4\ell^2/(\pi^2\alpha)$ of the hold problem, and $t^*_{\rm min}\simeq\frac{4\ell^2}{\pi^2\alpha}\ln\frac{\pi D_0}{U_0B_2}$. The normalized minimum time $T^*/\tau^*_{\rm inst}$ is therefore not a universal constant: it moves from $\pi^2/4$ (weak switch) to 4 (near insulation) and, for large $B_1$ and intermediate $B_2$, exceeds both, up to 10.6 in the computed cases (Fig.~\ref{fig:regimes}). The smallest value found over all computed cases is $\pi^2/4$, which motivates the following statement. It is supported only by the computations on a finite grid of parameters and is not proved.
+\begin{conjecture}\label{conj:global}
+$T^*\ge\frac{\pi^2}{4}\,\tau^*_{\rm inst}$ for all $B_1>B_2>0$ and $t_s>0$.
+\end{conjecture}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/figD_regimes.pdf}
+\caption{Dimensionless regimes. (a) Computed $T^*/\tau^*_{\rm inst}$ against $1-B_2/B_1$ for nine $(B_1,t_s)$ combinations. The horizontal lines are the proved limits $\pi^2/4$ (weak switch, Theorem~\ref{thm:weak}) and 4 (near insulation, Theorem~\ref{thm:neu}); the curves are numerical. That no computed value lies below $\pi^2/4$ is the basis of Conjecture~\ref{conj:global}, which is not proved. (b) Numerical map of $T^*/\tau^*_{\rm inst}$ over $(B_1,B_2/B_1)$ at $t_s=0.1$. (c) Numerically determined regions where the weak law $T^*\approx\pi\varepsilon^2/4$ and the near-insulation law of Theorem~\ref{thm:neu} are within 10\% of the exact $T^*$; elsewhere $T^*$ is computed from Eq.~\eqref{eq:BDser}.}\label{fig:regimes}
+\end{figure}
+
+\section{Actuator-constrained switching}\label{sec:actu}
+The optimal schedule of Theorem~\ref{thm:exact} begins with an infinite rate of decrease (Theorem~\ref{thm:weak}), which no actuator can follow. This section asks what is lost when the schedule is restricted: first to a fixed ramp shape, then to a bounded rate of change. The analysis uses the weak-switch limit, in which the response to an arbitrary schedule becomes an Abel integral.
+
+\subsection{Ramp shapes in the weak limit}\label{sec:shapes}
+Write $B=B_1-\Delta\varphi(\tau)$ with $\varphi(0)=0$. The surface deficit $r(\tau)=u(1,t_s+\tau)$ satisfies exactly
+\begin{equation}\label{eq:volt}
+r(\tau)=U_1(\tau)+\Delta\int_0^\tau G_{B_1}(1,1;\tau-s)\,\varphi(s)\,r(s)\,ds,
+\end{equation}
+obtained by representing $u-u^{(1)}$, with $u^{(1)}$ the unswitched solution, by the Robin kernel of $B_1$. Linearizing in $\Delta$ and using $G_{B_1}(1,1;\sigma)=(\pi\sigma)^{-1/2}+O(1)$ as $\sigma\to0$ gives the weak-switch response
+\begin{equation}\label{eq:weakresp}
+\theta_s'(t_s+\tau)\simeq P-\frac{\Delta U_0}{\sqrt\pi}\,\psi(\tau),\qquad\psi(\tau)=\int_0^\tau\frac{\varphi'(s)\,ds}{\sqrt{\tau-s}} .
+\end{equation}
+For a unit step this recovers $P-\Delta U_0(\pi\tau)^{-1/2}$ and Proposition~\ref{prop:inst}(a). We call the problem with response~\eqref{eq:weakresp} the \emph{weak problem}; in it a ramp is admissible if and only if $\psi\le M:=\sqrt\pi/\varepsilon$.
+\begin{proposition}[Abel bound and shape constants]\label{prop:abel}
+In the weak problem every ramp with $\varphi(T)=1$ needs $T\ge\frac{\pi}{4}\varepsilon^2$, with equality only for $\varphi=\sqrt{\tau/T}$. A ramp of non-decreasing shape $g$ ($g(0)=0$, $g(1)=1$) and duration $T$ is admissible if and only if $T\ge c_g\,\varepsilon^2/\pi$, where
+\begin{equation}\label{eq:cg}
+c_g=\Bigl(\sup_{x>0}\int_0^{\min(x,1)}\frac{g'(y)\,dy}{\sqrt{x-y}}\Bigr)^2 .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Abel's identity $\varphi(T)=\frac1\pi\int_0^T\psi(s)(T-s)^{-1/2}ds$ and $\psi\le M$ give $1\le2M\sqrt T/\pi$; equality forces $\psi\equiv M$, i.e.\ $\varphi\propto\sqrt\tau$. For $\tau>T$ and $g'\ge0$, $\psi$ decreases, so admissibility is decided on $[0,T]$, and scaling gives \eqref{eq:cg}.
+\end{proof}
+Table~\ref{tab:cg} lists the constants. The shortest admissible linear ramp lasts $4\tau^*_{\rm inst}$, which to leading order equals the recovery time of an abrupt switch; the square-root ramp is shorter by the fraction $1-\pi^2/16\approx38\%$.
+
+\begin{table}[t]\centering\small
+\caption{Weak-limit minimum durations of ramp shapes, in units of $\tau^*_{\rm inst}$ and of $T^*$.}\label{tab:cg}
+\begin{tabular}{lccc}\toprule
+Shape $g(y)$ & $c_g$ & $c_g/(\pi^2/4)$ & binding point $x$\\\midrule
+square root $\sqrt y$ & $\pi^2/4=2.4674$ & 1 & all $x\le1$\\
+exponential $(1-e^{-3y})/(1-e^{-3})$ & 3.8905 & 1.577 & 0.285\\
+linear $y$ & 4 & 1.621 & 1\\
+cosine $\frac12(1-\cos\pi y)$ & 4.4448 & 1.801 & 0.731\\
+instantaneous step & $\infty$ & $\infty$ & $0^+$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Bounded rate of change}\label{sec:rate}
+Real actuators cannot change the coefficient arbitrarily fast. Suppose $\dot B\ge-R$ with a dimensionless bound $R>0$ (for a physical bound $R_h$ on $-\dot h$, $R=R_h\ell^3/(k\alpha)$), i.e.\ $\varphi'\le\varrho:=R/\Delta$, and let $\lambda=RT^*/\Delta$, the ratio of the unconstrained minimum time to the duration of a linear ramp at the maximum rate.
+\begin{theorem}[rate-limited weak optimum]\label{thm:rate}
+Let $a=(M/2\varrho)^2$. The schedule
+\[
+\varphi^*(\tau)=\varrho\tau\ \ (\tau\le a),\qquad \varphi^*(\tau)=\frac{2\varrho a}{\pi}\Bigl[x\arcsin x^{-1/2}+\sqrt{x-1}\Bigr],\ x=\tau/a\ \ (\tau>a),
+\]
+continued until it reaches 1, is admissible. Its rate is $\varphi^{*\prime}=\frac{2\varrho}{\pi}\arcsin\sqrt{a/\tau}\in(0,\varrho]$, and it is the unique schedule of minimum duration. The minimum duration is
+\[
+\frac{T_R}{T^*}=\begin{cases}1/\lambda,&\lambda\le\pi^2/16,\\[2pt] \dfrac{\pi^2}{16}\dfrac{x}{\lambda^2},&\lambda>\pi^2/16,\end{cases}
+\qquad\text{where } \frac{\pi}{8\lambda}\Bigl[x\arcsin x^{-1/2}+\sqrt{x-1}\Bigr]=1 .
+\]
+\end{theorem}
+\begin{proof}
+On $[0,a]$, $\psi^*=2\varrho\sqrt\tau$; on $(a,\infty)$, $\psi^*=M$, so the constraint is active. Abel inversion yields $\varphi^*$, and the singular terms in $\varphi^{*\prime}$ cancel. For any feasible $\varphi$: on $[0,a]$, $\psi(\tau)\le\varrho\int_0^\tau(\tau-s)^{-1/2}ds=\psi^*(\tau)$, and on $(a,\infty)$, $\psi\le M=\psi^*$. Abel's identity with its positive weight gives $\varphi(T)\le\varphi^*(T)$ for every $T$, with equality only if $\psi=\psi^*$ a.e.\ on $[0,T]$. If $\varrho a\ge1$, the linear phase reaches 1 first. The normalization uses $a/T^*=(\pi/4)^2/\lambda^2$.
+\end{proof}
+The optimum ramps at the maximum rate until the surface temperature stops rising, then holds it (Fig.~\ref{fig:rate}b). Its limits are the linear ramp at the maximum rate ($\lambda\le\pi^2/16$) and the square-root ramp ($\lambda\to\infty$). Determining $T_R$ for $\lambda>\pi^2/16$ requires the scalar root $x$ of the equation in Theorem~\ref{thm:rate}.
+
+At finite amplitude we use the corresponding construction as a \emph{candidate}: ramp at the maximum rate until $\theta_s'=0$, then hold $\theta_s$ with the coefficient $-u_x(1)/u(1)$ until $B_2$ is reached. We call it the \emph{rate-limited candidate}. Theorem~\ref{thm:rate} does not cover it; we have not proved that it is optimal, nor that it is admissible in general. Two properties are not guaranteed by construction: that the hold coefficient decreases no faster than $R$, and that $\theta_s$ remains non-decreasing after the hold. Section~\ref{sec:replay} checks both numerically and compares the duration with a general rate-constrained optimization.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/figRate_rate.pdf}
+\caption{Rate-limited transitions. (a) $T_R/T^*$ against $\lambda=RT^*/\Delta$: weak-limit law (Theorem~\ref{thm:rate}, proved in the weak limit), the linear ramp at the maximum rate, and finite-volume (FV) durations of the rate-limited candidate in the weak regime and at finite amplitude (numerical; no optimality proof). (b) Weak-limit optimal schedules for four values of $\lambda$: a ramp at the maximum rate followed by the surface-temperature hold; dashed: the unconstrained square-root optimum.}\label{fig:rate}
+\end{figure}
+
+\subsection{Physical actuator model}\label{sec:actuator}
+For the dimensional demonstrations of Section~\ref{sec:demo}, an actuator (fan, valve or spray header) is modelled as a slew-rate limiter: a commanded non-increasing profile $c(t_{\rm phys})$ produces the realized coefficient
+\[
+h(t_{\rm phys})=\max_{0\le s\le t_{\rm phys}}\bigl[c(s)+R_hs\bigr]-R_ht_{\rm phys},
+\]
+which is the exact output of a limiter with $|\dot h|\le R_h$ that starts at $h(0)=c(0)$. Every schedule, standard ramp or candidate, is passed through the same limiter with the same $R_h$, and the local rate of the realized $h$ is checked on the solver's time grid; every realized schedule satisfies $\dot h\ge-R_h$ to round-off. An earlier formulation, $h=\max\{c,\,h_1-R_ht_{\rm phys},\,h_2\}$, bounded only the average rate since the start and violated the bound by up to 9.3\%; only the corrected durations are used (Supplementary Section~S10).
+
+\FloatBarrier
+\section{Numerical implementation and verification}\label{sec:num}
+The exact results are tested with methods that do not use them. The verification asks three questions: does an independent discretization reproduce $T^*$ and the optimal schedule; does a general optimization, which assumes nothing about the form of the optimum, find anything faster; and does the finite-amplitude rate-limited candidate remain reversal-free when applied as the Robin schedule it is meant to be. Positive and negative outcomes are both reported; the complete records are in the Supplementary Material.
+
+\subsection{Numerical methods}\label{sec:methods}
+Four independent computational routes are used; full specifications are given in Supplementary Section~S3.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Two representations of $B_D$.} The eigenfunction series~\eqref{eq:BDser} with 4\,000 modes, and the Volterra form~\eqref{eq:BDvolt} evaluated with the substitution $\sigma=s^2$, which removes the kernel singularity. They share only the pre-transition state $u_0$.
+\item \emph{Finite-volume (FV) solver} for arbitrary schedules: cell-centred with $N$ cells, a second-order surface closure and Crank--Nicolson time stepping with a Rannacher start-up and time levels graded from each discontinuity. It uses no series, roots or kernels, and replays any schedule produced by another route as a prescribed Robin coefficient.
+\item \emph{Transcription without rate bound.} The minimum-time problem is discretized independently by finite volumes and backward Euler, whose M-matrices give a discrete maximum principle. With the boundary flux $q=-u_x(1)$ instead of $B$ as the control, the bound $B_2\le B_k\le B_1$ becomes the linear pair $B_2s_k\le q_k\le B_1s_k$ for the discrete surface value $s_k>0$, and the dynamics and the monotonicity constraints $s_k\le s_{k-1}$ are linear too. For a \emph{fixed} duration the discrete problem is therefore a linear feasibility problem, solved by the dual simplex method of HiGHS \cite{Huangfu2018}; the minimum duration is found by bisection over these problems. Each verdict is global up to solver tolerance, so the bisection returns the global minimum of the discrete problem provided that feasibility is monotone in $T$; this was not proved but was checked on a grid of eight durations in every case.
+\item \emph{Transcription with rate bound.} The bound $\dot B\ge-R$ is bilinear in the flux formulation, so this problem is non-convex. It is solved by single shooting with SLSQP \cite{Kraft1988} from seven initial guesses; the results are local optima.
+\end{enumerate}
+Minimum durations from the two finest meshes are Richardson-extrapolated assuming first-order convergence; the extrapolations are estimates, not bounds.
+
+\subsection{Reversal tolerance}\label{sec:tol}
+In exact arithmetic the optimal schedule keeps $\theta_s$ constant, so the monotonicity constraint is active on the whole hold arc, and a discrete solution carries discretization and round-off errors of the same order as the quantity being tested. A numerical statement that a schedule is reversal-free is therefore meaningful only together with a stated tolerance, mesh and solver tolerance. A schedule is called \emph{numerically reversal-free} if the cumulative decrease of $\theta_s$, $\max_\tau[\max_{s\le\tau}\theta_s(s)-\theta_s(\tau)]$, does not exceed
+\[
+\delta_\theta=4.5\times10^{-6}.
+\]
+This corresponds to $10^{-4}$~K for the 22~K temperature difference of the PLA examples and $3.7\times10^{-3}$~K for the 820~K difference of the steel example. Results with zero tolerance are also reported. An absolute tolerance is meaningful only if the reversal to be excluded is much larger than the tolerance. For the two weak test cases ($\lambda_w=0.02$) the entire depression caused by an abrupt switch is $7.2\times10^{-6}$ and $2.0\times10^{-6}$, of the same order as $\delta_\theta$; for these two cases only, a \emph{slope criterion} relative to the pre-transition heating rate is used instead: minimum discrete rate $\ge-10^{-5}P$ outside a start-up layer in which the diffusion length spans fewer than five cells, plus the exact $\tau\to0^+$ limit for the square-root ramp. The ramp-family durations of Section~\ref{sec:fam} were archived under this slope criterion and are re-evaluated under $\delta_\theta$ in Supplementary Section~S6. Separately, the \emph{measurable} criterion of Section~\ref{sec:demo} is a physical rebound of at most 0.1~K.
+
+\subsection{Verification of the exact minimum time}\label{sec:verexact}
+The two representations of $B_D$ agree to a relative difference of at most $2\times10^{-13}$ in $T^*$ over nine $(B_1,t_s)$ combinations (Supplementary Table~S2). The relative error of the weak law, $|T^*/(\pi\varepsilon^2/4)-1|$, decays with fitted exponent 0.992--0.998, as Theorem~\ref{thm:weak} predicts, and the near-insulation law of Theorem~\ref{thm:neu} agrees with the exact $T^*$ to round-off for $B_2\le10^{-2}B_1$. Driven by $B_{\rm opt}$, the FV solver keeps $\theta_s$ constant during the transition: the largest deviation $\max|\theta_s-\theta_s(t_s)|$ over the hold is $5.3\times10^{-7}$ over thirteen cases ($N=800$; $N=3200$ for the two weak cases), and for the baseline case it falls as $6.2\times10^{-7}$, $1.7\times10^{-7}$ and $6.1\times10^{-8}$ for $N=400$, 800 and 1600 (Fig.~\ref{fig:conv}b). After the hold, $\theta_s$ does not decrease in any case. When the optimal schedule is compressed in time a reversal appears, and the FV minimum duration of the compressed family equals $T^*$ to within $1.2\times10^{-4}$ (Supplementary Table~S3).
+
+Strict monotonicity of the discrete solution is not attained at round-off level. With zero tolerance, 11 of the 13 optimal-schedule runs show isolated negative discrete rates during the hold, between $-1.9\times10^{-6}P$ and $-5.2\times10^{-5}P$ outside the start-up layer, and two of them ($B_1=2$ and $10$, $t_s=0.5$) exceed the $10^{-5}P$ slope tolerance. Including the start-up layer, 12 of 13 runs have large negative rates in the first one or two steps, down to $-1.3\times10^{2}P$ in the weak cases. The corresponding cumulative decrease is at most $2.6\times10^{-7}$ outside the layer and $5.9\times10^{-7}$ including it, below $\delta_\theta$ (Supplementary Section~S7). The computations therefore establish monotonicity up to a non-monotone component of at most $6\times10^{-7}$; the strict statement is Theorem~\ref{thm:exact}.
+
+The transcription without rate bound was solved in five regimes: weak ($B_1=2\to1.9931$, $t_s=0.5$), finite amplitude ($2\to1$, $t_s=0.1$), near insulation ($2\to0.002$, $t_s=0.1$), and the two PLA plates of Section~\ref{sec:pla} in dimensionless form (Table~\ref{tab:bench}a; all meshes in Supplementary Table~S8). In the finite-amplitude, near-insulation and both PLA regimes the discrete minimum time converges to $T^*$ at first order under joint refinement of $N$ and $K$ (observed orders 0.98, 1.01, 0.99 and 0.95). On the finest meshes the gaps lie between $-0.86$\% and $+1.17$\% in these four regimes, and the Richardson-extrapolated gaps are at most 0.03\% in magnitude. The weak case is pre-asymptotic: its observed order is 1.41, its finest-mesh gap is $-1.45$\%, and its extrapolated gap is $-1.30$\%. There $\sqrt{T^*}$ spans only about four cells even at $N=800$, so its refinement has not reached the asymptotic range and first-order convergence is not established for it. The sign of the gap depends on the regime: the discrete problem is slightly faster than the continuous one in the weak, finite and both PLA regimes, and slower near insulation. Separate refinement for $B_1=2\to1$ gives observed orders 0.96 in $K$ and 0.81 in $N$ (Fig.~\ref{fig:conv}a). The recovered coefficient approaches $\max(B_D,B_2)$: it holds the discrete surface value and reaches $B_2$ at the discrete minimum time (Fig.~\ref{fig:bench}a). Feasibility was monotone in $T$ on the eight-point grid in all five regimes, which is consistent with, but does not prove, that the bisection returned the global minimum of each discrete problem. Residuals of the dynamics and constraints are at round-off or solver tolerance ($\le9.5\times10^{-9}$; Fig.~\ref{fig:conv}c).
+
+Because the discrete optimum lies exactly on the monotonicity constraint, replaying it in the \emph{different} Crank--Nicolson FV discretization produces a small decrease of $\theta_s$: between $2.7\times10^{-8}$ and $7.6\times10^{-5}$ on the finest meshes, decreasing with refinement. For PLA plate~B (10~mm) the replay decrease on the finest mesh, $7.6\times10^{-5}$, exceeds $\delta_\theta$; in the other four regimes it is below $\delta_\theta$. The transcribed schedule for plate~B is therefore reversal-free within its own discretization but not, at this resolution, within the stated tolerance of the independent solver.
+
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Optimal-control benchmark on the finest meshes (all meshes in Supplementary Tables~S8 and S9). (a) Transcription without rate bound (bisection over fixed-duration LP feasibility problems): discrete minimum time $T_{N,K}$ and its gap to the exact $T^*$ of Theorem~\ref{thm:exact}. (b) Rate-bounded transcription (single shooting, SLSQP, seven starts): number of feasible converged starts, best minimum time $T_{\rm NLP}$ and its gap to the duration $T_R$ of the FV rate-limited candidate (to $T^*$ for the run without bound). Extrap.: Richardson-extrapolated gap, an estimate and not a bound. FV decrease: cumulative decrease of $\theta_s$ when the optimized coefficient is replayed in the independent FV solver, to be compared with $\delta_\theta=4.5\times10^{-6}$. The weak case is pre-asymptotic (Section~\ref{sec:verexact}); the replay for PLA plate~B in (a) exceeds $\delta_\theta$; the NLP results are local optima.}\label{tab:bench}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}\toprule
+\multicolumn{6}{l}{(a) Without rate bound}\\
+Case & $N/K$ & $T_{N,K}$ & gap (\%) & extrap.\ (\%) & FV decrease\\\midrule
+weak ($2\to1.9931$, $t_s=0.5$) & 800/200 & 2.60824e-05 & -1.453 & -1.303 & $2.7\times10^{-8}$\\
+finite ($2\to1$, $t_s=0.1$) & 200/200 & 0.12817 & -0.863 & -0.027 & $6.2\times10^{-8}$\\
+near-insulation ($2\to0.002$) & 200/200 & 2.66983 & +1.169 & -0.002 & $1.2\times10^{-7}$\\
+PLA plate A (5 mm) & 200/200 & 0.587999 & -0.531 & -0.011 & $6.1\times10^{-8}$\\
+PLA plate B (10 mm) & 200/200 & 0.394462 & -0.703 & -0.016 & $7.6\times10^{-5}$\\
+\bottomrule\end{tabular}
+
+\medskip
+\begin{tabular}{llrrrrrr}\toprule
+\multicolumn{8}{l}{(b) With rate bound}\\
+Case & bound & $N/K/J$ & conv. & $T_{\rm NLP}$ & gap (\%) & extrap.\ (\%) & FV decrease\\\midrule
+weak & $\lambda=1$ & 800/240/48 & 6/7 & 3.21115e-05 & +0.009 & +0.243 & $5.5\times10^{-11}$\\
+finite & $\lambda=0.4$ & 200/240/48 & 7/7 & 0.325016 & -0.013 & -0.031 & $5.3\times10^{-7}$\\
+finite & $\lambda=1$ & 200/240/48 & 7/7 & 0.18341 & -0.038 & -0.175 & $9.0\times10^{-7}$\\
+finite & $\lambda=5$ & 200/240/48 & 7/7 & 0.132826 & +0.661 & -0.531 & $4.2\times10^{-7}$\\
+near-insulation & $\lambda=1$ & 200/240/48 & 7/7 & 4.37162 & +2.425 & -0.699 & $4.3\times10^{-7}$\\
+PLA plate A & $R_h=0.1$ & 200/240/48 & 7/7 & 1.05484 & +0.155 & -0.137 & $1.0\times10^{-16}$\\
+PLA plate B & $R_h=0.1$ & 200/240/48 & 7/7 & 0.583468 & +0.305 & -0.347 & $1.5\times10^{-5}$\\
+finite & no bound & 200/240/48 & 6/6 & 0.131954 & +2.064 & +0.173 & $2.1\times10^{-6}$\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/figE_convergence.pdf}
+\caption{Convergence and residuals. (a) Numerical convergence: relative error of the transcribed minimum time $T_{N,K}$ with respect to the exact $T^*$, for separate refinement in space ($N$) and time ($K$) with $B_1=2\to1$, and joint refinement for four further cases; the dotted line has slope 1. (b) FV: hold drift of the optimum, and cumulative decrease of $\theta_s$ in the 26 finite-amplitude Robin replays of the rate-limited candidate, against the tolerance $\delta_\theta$. (c) Residuals of the finest-mesh benchmark solutions: dynamics residual, in-model constraint violation, re-simulation residual (LP) or rate violation (NLP), and the decrease of $\theta_s$ when the optimized coefficient is replayed in the independent FV solver ($N=800$). Residuals show how accurately the discrete equations and constraints are satisfied; they are not optimality guarantees.}\label{fig:conv}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/figF_benchmark.pdf}
+\caption{Exact solution and optimal-control benchmark. (a) Coefficient from the transcription without rate bound ($N=K=200$) and the schedule of Theorem~\ref{thm:exact}. (b) Rate-bounded NLP solutions on three meshes and the FV ramp-then-hold candidate ($\lambda=1$). (c) Gaps on the finest mesh (blue) and Richardson-extrapolated estimates (orange): the transcribed minimum time relative to the exact $T^*$ (guaranteed reference), and the NLP minimum time relative to the candidate's $T_R$ (a numerical reference without an optimality proof). NLP results are local optima.}\label{fig:bench}
+\end{figure}
+
+\subsection{Verification of the rate-limited candidate}\label{sec:replay}
+The ramp-then-hold candidate of Section~\ref{sec:rate} is constructed in the FV solver by imposing the hold as a Dirichlet condition at the last recorded surface level, so its zero drawdown in all 31 runs ($\lambda\in[0.2,20]$; three finite-amplitude cases and two weak cases) is partly built in. As an independent test, the coefficient history recorded in each run was replayed as a prescribed Robin schedule on the original grid, with doubled time levels, and with doubled cells (93 replays; Supplementary Section~S8). With zero tolerance, 69 of the 93 replays show negative discrete rates outside the start-up layer (down to $-1.2\times10^{-3}P$): the replayed $\theta_s$ is no longer held exactly but follows a slightly wavy path. Its cumulative decrease is at most $7.1\times10^{-8}$, a factor of 63 below $\delta_\theta$ (Fig.~\ref{fig:conv}b), and after the hold it never decreases. On the replayed schedules the local rate satisfies $\min_k(B_{k+1}-B_k)/(\tau_{k+1}-\tau_k)\ge-1.0000001R$ in all 31 runs, i.e.\ the rate bound holds to round-off. In the weak cases $T_R/T^*$ agrees with Theorem~\ref{thm:rate} to within 0.2\% (Table~\ref{tab:rate}, Fig.~\ref{fig:rate}); at $\Delta/B_1=0.5$ it exceeds the weak law by up to 17\% near $\lambda\approx1$.
+
+\begin{table}[t]\centering\small
+\caption{Rate-limited minimum duration $T_R/T^*$: weak law (Theorem~\ref{thm:rate}), FV for two weak cases, FV at finite amplitude ($B_1=2\to1$, $t_s=0.1$), and the worst $\dot B/R$ on the hold arc of the Dirichlet construction (Section~\ref{sec:replay} gives the values after Robin replay). $R$ is the dimensionless rate bound, $\lambda=RT^*/\Delta$.}\label{tab:rate}
+\begin{tabular}{rrrrrr}\toprule
+$\lambda$ & weak law & FV, $B_1=0.5$ weak & FV, $B_1=2$ weak & FV, finite & worst $\dot B/R$\\\midrule
+0.4 & 2.5000 & 2.5010 & 2.5010 & 2.5155 & -1.000\\
+1 & 1.2147 & 1.2142 & 1.2133 & 1.4186 & -0.989\\
+2 & 1.0519 & 1.0521 & 1.0513 & 1.1256 & -0.991\\
+5 & 1.0082 & 1.0086 & 1.0086 & 1.0209 & -0.988\\
+\bottomrule\end{tabular}
+\end{table}
+
+Three families of rate-feasible competitors, each optimized over one free parameter, were all slower than the candidate (for example 1.78 against 1.42\,$T^*$ at $\lambda=1$): a ramp at the maximum rate followed by a square-root segment, the same ramp followed by an optimal-shape segment, and slower linear ramps. The rate-bounded transcription removes the restriction to chosen families. It was solved for the weak case ($\lambda=1$), the finite case ($\lambda=0.4$, 1 and 5), the near-insulation case ($\lambda=1$), and both PLA plates with a slow actuator ($R_h=0.1$~W\,m$^{-2}$K$^{-1}$s$^{-1}$, for which the bound binds). Of the 165 starts (all cases and meshes), 164 converged to feasible points; the linear initialization for the weak case on the finest mesh stopped with an SLSQP line-search failure and is reported as unsuccessful (Supplementary Table~S10). The minima from different converged starts agree to a relative spread of at most $1.4\times10^{-8}$; the local solutions are insensitive to the initialization, which does not prove global optimality. Under mesh refinement the NLP minimum approaches the duration $T_R$ of the candidate: the finest-mesh gaps lie between $-0.04$\% and $+2.4$\%, the extrapolated gaps are at most 0.7\% in magnitude (Table~\ref{tab:bench}b, Fig.~\ref{fig:bench}c), and the optimized schedules have the ramp-then-hold shape of the candidate (Fig.~\ref{fig:bench}b). The NLP found no schedule shorter than the candidate beyond the discretization error. Without the bound, the NLP reproduces the minimum for $B_1=2\to1$ to within the restriction to $J=48$ piecewise-linear nodes ($T_{\rm NLP}/T^*-1=+2.06$\% on the finest mesh).
+
+\subsection{The exact solution as a benchmark}\label{sec:bench}
+Because $T^*$ and the optimal schedule are known exactly, the discretization error of a transcription can be measured directly rather than estimated. Here this exposed first-order convergence in four regimes, a regime-dependent sign of the gap, the pre-asymptotic behaviour of the weak case, and a replay decrease above tolerance for one configuration. It also shows that choosing the boundary flux as the control removes the bilinear term, so that each fixed-duration problem becomes a linear feasibility problem, and that the bilinearity returns as soon as the rate of change of the coefficient is bounded. Other solvers for bilinear boundary control can be tested against the same reference.
+
+\FloatBarrier
+\section{Engineering demonstrations and discussion}\label{sec:demo}
+The theory is applied to a steel plate and to PLA plates with physical units. These are computational demonstrations of the method under stated model assumptions. No measurement has been made, and the results are not validated predictions for particular equipment. The examples were chosen to represent different thermal regimes: a thick, highly conductive metal plate with a very large drop of the coefficient (steel), a thin polymer plate in which the transition time is comparable to the conduction time (PLA plate~A), and a thicker polymer plate in which conduction controls the transition (plate~B).
+
+\subsection{Standard ramp shapes against the exact optimum}\label{sec:fam}
+The four standard ramp shapes of Table~\ref{tab:cg} were compared with the optimum in the 13 dimensionless test cases: each was lengthened until the FV solution became reversal-free (Supplementary Table~S3). No ramp family reaches $T^*$ in any case (Fig.~\ref{fig:fam}). In the weak cases the FV ratios agree with $c_g/(\pi^2/4)$ to within 0.6\% for the linear, exponential and cosine ramps and 1.8\% for the square-root ramp. At finite amplitude the ranking changes and no standard shape is uniformly best. The optimum falls steeply at first and then flattens, and a fixed shape can match only one of these phases. After a short first stage the surface is heating fast and the steep phase dominates, which favours the front-loaded exponential ramp ($1.47$--$1.55\,T^*$); after a long first stage $B_D$ is closer to linear over the transition, which favours the linear ramp ($1.45$--$1.54\,T^*$ for $t_s=0.5$, $B_1\ge2$); near the weak limit the square-root ramp is best. Linear and cosine ramps need up to 14 times $T^*$ after short first stages.
+
+The square-root ramp is the weak-limit form of $B_D$ (Theorem~\ref{thm:weak}) and is optimal only asymptotically. At finite amplitude $B_D$ leaves the square-root shape, and the ramp starts with an infinite rate, like an abrupt switch, so its first instant alone requires $T\ge\pi\varepsilon^2/4$ under strict monotonicity. Under the archived slope criterion this can exceed $T^*$ by a factor of 17.8 ($B_1=10$, $t_s=0.5$). Re-bisecting under $\delta_\theta$ for the 11 non-weak cases gives $T_\delta/T_{\rm slope}\in[0.959,1.000]$ for the optimum and the linear, exponential and cosine ramps, but $[0.635,0.991]$ for the square-root ramp, because a cumulative-decrease tolerance accepts the very short and shallow initial reversal that the exact $\tau\to0^+$ test rejects. The large finite-amplitude penalties of the square-root ramp therefore refer to strict monotonicity at the first instant (Supplementary Section~S6). No family falls below $T^*$ under either criterion; the smallest $T_\delta/T^*$ of any family is 1.11, and every archived duration is also numerically reversal-free under $\delta_\theta$ (cumulative decrease at most $5.9\times10^{-7}$ in all 65 runs).
+
+Given the duration $T^*$, every standard ramp reverses, by $8\times10^{-5}$ to $5\times10^{-2}$ in $\theta_s$ in the finite-amplitude cases, against at most $2.6\times10^{-7}$ for the optimum outside the start-up layer (Supplementary Table~S4). For durations shorter than $T^*$ the optimal shape does not minimize the depression (Fig.~\ref{fig:fam}c); minimizing the depression at a fixed duration is a different problem. Without Theorem~\ref{thm:exact}, a designer would have to choose a shape and lengthen it until simulations showed no reversal; the theorem replaces this search by a single computation.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/figFam_families.pdf}
+\caption{Standard ramp shapes. (a) Weak regime: FV minimum durations (colour) against the Abel constants $c_g/(\pi^2/4)$ of Table~\ref{tab:cg} (grey). (b) Finite amplitude: FV minimum durations relative to $T^*$ (archived slope criterion); no shape reaches $T^*$. (c) Maximum depression of $\theta_s$ against duration for $B_1=2\to1$, $t_s=0.1$; dashed: abrupt switch.}\label{fig:fam}
+\end{figure}
+
+\subsection{Steel plate: water-to-air transition}\label{sec:steel}
+A plate of 20~mm thickness cooled symmetrically on both faces ($\ell=10$~mm; representative values $k=30$~W\,m$^{-1}$K$^{-1}$, $\rho=7800$~kg\,m$^{-3}$, $c_p=600$~J\,kg$^{-1}$K$^{-1}$ \cite{Bergman2011}) is water-cooled from 850~$^\circ$C ($h=3000$~W\,m$^{-2}$K$^{-1}$, ambient 30~$^\circ$C) for 3~s and then transferred to air ($h=100$~W\,m$^{-2}$K$^{-1}$). The actuator bound is $R_h=1000$~W\,m$^{-2}$K$^{-1}$s$^{-1}$. In the model, the abrupt transition produces a surface rebound of 153~K. The exact minimum duration is $t^*_{\min}=19.9$~s. With the actuator bound the candidate completes the transition in 20.2~s, with a rebound of $2.1\times10^{-3}$~K, below the strict threshold $\delta_\theta\times820$~K$=3.7\times10^{-3}$~K. Under the same limiter and criterion, the shortest numerically reversal-free standard ramps need 26.5~s (exponential), 50.8~s (cosine), 71.2~s (square root) and 126~s (linear) (Fig.~\ref{fig:demo}e,f). The candidate's duration is therefore 23.7\% shorter than that of the best standard ramp. The linear-ramp duration is shorter than the 146~s obtained with the earlier slope criterion because $\delta_\theta$ is more permissive (Section~\ref{sec:fam}). The model uses constant properties and a prescribed effective coefficient; it does not represent boiling-dependent heat transfer, phase transformation or non-linear radiation, so these numbers illustrate the method and do not predict an industrial process.
+
+\subsection{PLA plates under fan cooling}\label{sec:pla}
+Plates of poly(lactic acid) (PLA), 80$\times$80~mm and 5 or 10~mm thick (plates A and B), initially uniform at 45~$^\circ$C, are fan-cooled on the upper face in air at 23~$^\circ$C with the lower face on an insulating support. The model is the one-sided slab with $\ell=L$ and one-dimensional conduction through the centre of the plate. It assumes an ideal insulating support, neglects edge losses and uses assumed nominal properties for printed PLA, $k=0.15$~W\,m$^{-1}$K$^{-1}$, $\rho=1240$~kg\,m$^{-3}$ and $c_p=1800$~J\,kg$^{-1}$K$^{-1}$; the conductivity of printed PLA depends on infill, porosity and crystallinity \cite{SanchezPinosa2025,Ramos2023}. The effective coefficient is $h_1=45$~W\,m$^{-2}$K$^{-1}$ for 60~s and is then lowered to $h_2=8$~W\,m$^{-2}$K$^{-1}$. Both values include radiation linearized about the mean temperature, about $4\varepsilon_r\sigma_{\rm SB}\bar T^3\approx5.9$~W\,m$^{-2}$K$^{-1}$ at 34~$^\circ$C for an emissivity of 0.9. Two actuators are compared: a fan that spins down at $R_h=2$~W\,m$^{-2}$K$^{-1}$s$^{-1}$ (about 18~s for the full change) and a deliberately slow one with $R_h=0.1$~W\,m$^{-2}$K$^{-1}$s$^{-1}$ (370~s). The rebound is the largest rise of the surface temperature above its running minimum, measured from its value at the start of the transition. ``Strict'' means a rebound below $10^{-4}$~K ($\delta_\theta$ times the 22~K difference), and ``measurable'' a rebound of at most 0.1~K. Table~\ref{tab:plaspec} lists the model parameters and the predictions for an abrupt switch.
+
+\begin{table}[t]\centering\small
+\caption{PLA plates: model parameters and abrupt-switch predictions (nominal properties, $h=45\to8$~W\,m$^{-2}$K$^{-1}$ after 60~s, 45~$^\circ$C initial, 23~$^\circ$C ambient).}\label{tab:plaspec}
+\begin{tabular}{lrr}\toprule
+Quantity & Specimen A & Specimen B\\\midrule
+Thickness $L$ (one-sided slab, $\ell=L$) & 5 mm & 10 mm\\
+Conduction time $\ell^2/\alpha$ & 372 s & 1488 s\\
+$B_1=h_1\ell/k$, $B_2=h_2\ell/k$ & 1.50, 0.267 & 3.00, 0.533\\
+Dimensionless $t_s$ & 0.161 & 0.0403\\
+Abrupt switch: rebound of surface temperature & 3.36 K & 3.62 K\\
+Abrupt switch: time of peak $t^*_{\rm inst}$ & 66.5 s & 106.1 s\\
+Abrupt switch: recovery time $t_{c,\rm inst}$ & 465 s & 1047 s\\
+Exact minimum duration $t^*_{\min}=T^*\ell^2/\alpha$ (no rate limit) & 219.9 s & 591.1 s\\
+$t^*_{\min}/t^*_{\rm inst}=T^*/\tau^*_{\rm inst}$ & 3.30 & 5.57\\
+\bottomrule\end{tabular}
+\end{table}
+
+The abrupt-switch rebound grows with thickness and saturates near 3.6~K above about 8~mm, where the plate behaves as a semi-infinite solid on the rebound time scale, whereas $t^*_{\min}$ keeps growing: 220~s at 5~mm, 591~s at 10~mm and 842~s at 15~mm (Fig.~\ref{fig:demo}a). Plate~A is therefore in a finite-thickness regime and plate~B in a conduction-controlled one ($t^*_{\min}/t^*_{\rm inst}=3.3$ and 5.6). With the fast fan the rate bound binds the candidate only during its first 1.2~s (A) and 1.1~s (B), and its durations, 221.0~s and 593.5~s, exceed $t^*_{\min}$ by 0.5\% and 0.4\% (Table~\ref{tab:placmp}). Under the strict criterion the best standard ramp is the square-root ramp for plate~A (304~s) and the exponential ramp for plate~B (1155~s); the candidate's duration is 27.4\% and 48.6\% shorter, respectively. The linear ramp needs 579~s and 2359~s. Standard ramps given the candidate's duration rebound visibly: by 0.50~K (linear), 0.56~K (exponential) and 0.11~K (square root) for A, and 1.37, 0.99 and 0.71~K for B (Fig.~\ref{fig:demo}b,c). Under the measurable 0.1~K criterion all durations shorten and the advantage can shrink: for plate~A the candidate (215~s) is only 3.9\% shorter than the square-root ramp (223~s), whereas for plate~B the candidate (575~s) is 38.8\% shorter than the best standard ramp (939~s). With the slow actuator no transition can be shorter than 370~s. For plate~A the ramp at the maximum rate already keeps the rebound below 0.1~K, so all schedules coincide at the measurable level, while under the strict criterion the candidate (392~s) remains the shortest. For plate~B the candidate needs 865~s against 1155~s for the best standard ramp.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Shortest admissible transition durations (s) of PLA plates A and B with the slew-rate-limited actuator (Section~\ref{sec:actuator}), nominal properties. ``Strict'': rebound $<10^{-4}$~K ($=\delta_\theta$); ``0.1~K'': rebound $\le0.1$~K. Durations are the times at which the realized $h$ reaches $h_2$ (at least $(h_1-h_2)/R_h=370$~s for $R_h=0.1$~W\,m$^{-2}$K$^{-1}$s$^{-1}$). Every realized schedule satisfies $\dot h\ge-R_h$ on the solver grid (worst local rate $-1.0000000\,R_h$).}\label{tab:placmp}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lrrrrrrrr}\toprule
+ & \multicolumn{4}{c}{Plate A (5 mm)} & \multicolumn{4}{c}{Plate B (10 mm)}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Rate bound $R_h$ (W\,m$^{-2}$K$^{-1}$s$^{-1}$) & \multicolumn{2}{c}{2} & \multicolumn{2}{c}{0.1} & \multicolumn{2}{c}{2} & \multicolumn{2}{c}{0.1}\\
+Criterion & strict & 0.1 K & strict & 0.1 K & strict & 0.1 K & strict & 0.1 K\\\midrule
+exact minimum $t^*_{\min}$ (no rate bound) & \multicolumn{4}{c}{220} & \multicolumn{4}{c}{591}\\
+rate-limited candidate & 221 & 215 & 392 & 370 & 593 & 575 & 865 & 840\\
+square root & 304 & 223 & 424 & 370 & 1237 & 939 & 1237 & 939\\
+exponential ($k=3$) & 315 & 285 & 549 & 370 & 1155 & 1029 & 1155 & 1030\\
+cosine & 444 & 380 & 532 & 370 & 1793 & 1562 & 1793 & 1562\\
+linear & 579 & 357 & 579 & 370 & 2359 & 1513 & 2359 & 1513\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/figDemo_engineering.pdf}
+\caption{Computational engineering demonstrations (model, nominal properties, slew-rate-limited actuator). (a) PLA: abrupt-switch rebound and $t^*_{\min}$ against thickness. (b, c) Surface temperature of plates A and B for an abrupt switch and for four schedules given the candidate's duration ($R_h=2$~W\,m$^{-2}$K$^{-1}$s$^{-1}$); legend values are rebounds. (d) Shortest durations under the strict criterion for both actuators ($R_h=2$ and 0.1~W\,m$^{-2}$K$^{-1}$s$^{-1}$), every schedule passed through the same limiter. (e, f) Steel plate ($R_h=1000$~W\,m$^{-2}$K$^{-1}$s$^{-1}$, strict criterion): realized coefficient and surface temperature.}\label{fig:demo}
+\end{figure}
+
+\subsection{Parameter uncertainty: frozen schedules on independent samples}\label{sec:robust}
+The nominal schedules assume nominal parameters. Applied open loop, a schedule designed for one plate meets a plate whose properties and coefficients differ, and the hold that the surface actually requires changes with them. Uncertainty was represented by independent uniform distributions: $k\in[0.11,0.21]$~W\,m$^{-1}$K$^{-1}$, $\rho c_p$ within $\pm10\%$, $h_1$ within $\pm20\%$ and $h_2$ within $\pm25\%$. Each command profile is mapped linearly onto the sample's own $h_1$ and $h_2$ and passed through the limiter with $R_h=2$~W\,m$^{-2}$K$^{-1}$s$^{-1}$. The procedure had two stages with disjoint samples. On a \emph{design set} (200 samples, seed 7), the shortest measurable-criterion duration of the square-root, exponential, cosine and linear ramps and the smallest time stretch of the candidate were computed for each sample; the largest value over the design set, rounded up (to 1~s, or 0.01 in stretch), defines the \emph{frozen} schedule (Supplementary Table~S12). On a \emph{validation set} of 1000 independent samples (seed 20261201, not used in the design), plus the 16 corners of the parameter box, the frozen schedules were evaluated without further adjustment.
+
+Results are in Table~\ref{tab:robust} and Fig.~\ref{fig:robust}. Without a safety factor, the nominal candidate rebounds by more than 0.1~K in 36\% (A) and 44\% (B) of the fresh samples, by up to 1.79~K. Low conductivity, high $h_1$ and low $h_2$ lengthen the required hold and cause these failures. The frozen candidate (stretch 1.62 and 1.67) failed in 3 of 1000 fresh samples for A (0.3\%) and 8 of 1000 for B (0.8\%), with largest rebounds of 0.272~K and 0.460~K; the one-sided 95\% upper confidence bounds on the failure probability are 0.8\% and 1.4\%. The frozen standard ramps failed in 1 to 3 of 1000 samples each, so the observed failure rates of all frozen schedules range from 0.1\% to 0.8\%. Every realized schedule respected the rate bound.
+
+The frozen candidate's median duration is 358~s (A) and 991~s (B), against 416~s and 1750~s for the fastest frozen standard ramp (the square-root ramp in both cases), i.e.\ 13.9\% and 43.4\% shorter. For plate~A the two schedules had the same observed number of failures (3 of 1000). For plate~B the candidate failed more often (8 against 3 of 1000), so the duration advantage for plate~B is not a comparison at equal reliability. All fresh-sample failures, of every schedule, occur in a joint tail of the distribution: $k\le0.132$~W\,m$^{-1}$K$^{-1}$ together with $h_1\ge48$ and $h_2\le6.95$~W\,m$^{-2}$K$^{-1}$. The 200 design samples contained no combination this adverse, so the design maxima underestimated the requirement there, and at the most adverse corner ($k=0.11$, $h_1=54$, $h_2=6$) every frozen schedule fails. The observed rates and their upper confidence bounds describe the assumed uniform distribution only; they do not establish robust feasibility over the parameter box.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Frozen conservative schedules on 1000 fresh samples and the 16 box corners ($R_h=2$~W\,m$^{-2}$K$^{-1}$s$^{-1}$). Duration: median realized duration (s). Failures: observed number of fresh samples with rebound $>0.1$~K; in parentheses the one-sided 95\% Clopper--Pearson upper confidence bound on the failure probability (\%) under the sampling distribution. Neither is a worst-case guarantee. Max: largest rebound on the fresh samples (K). Corners: corners with rebound $>0.1$~K. Frozen parameters: candidate stretch 1.62 (A) and 1.67 (B); nominal ramp durations (s) A/B: square root 416/1750, exponential 461/1759, cosine 654/2647, linear 652/2666.}\label{tab:robust}
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrrrr}\toprule
+ & \multicolumn{4}{c}{Plate A (5 mm)} & \multicolumn{4}{c}{Plate B (10 mm)}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Schedule & duration & failures (UB\%) & max & corners & duration & failures (UB\%) & max & corners\\\midrule
+candidate, nominal (not robust) & 221 & 364 (39.0) & 1.793 & 7/16 & 593 & 438 (46.4) & 1.789 & 8/16\\
+candidate, frozen stretch & 358 & 3 (0.8) & 0.272 & 1/16 & 991 & 8 (1.4) & 0.460 & 2/16\\
+square root, frozen & 416 & 3 (0.8) & 0.179 & 1/16 & 1750 & 3 (0.8) & 0.187 & 1/16\\
+exponential, frozen & 461 & 1 (0.5) & 0.212 & 1/16 & 1759 & 1 (0.5) & 0.237 & 1/16\\
+cosine, frozen & 654 & 2 (0.6) & 0.184 & 1/16 & 2647 & 2 (0.6) & 0.186 & 1/16\\
+linear, frozen & 652 & 3 (0.8) & 0.153 & 1/16 & 2666 & 3 (0.8) & 0.153 & 1/16\\
+\bottomrule\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/figG_uncertainty.pdf}
+\caption{Frozen schedules on 1000 independent samples per plate. (a) Rebound of each frozen schedule and of the nominal, non-robust candidate; values below $10^{-5}$~K are plotted at $10^{-5}$~K; dashed: 0.1~K threshold. (b, c) Observed failure frequency (rebound $>0.1$~K; markers) and one-sided 95\% Clopper--Pearson upper confidence bound (bars) against median realized duration. Both refer to the assumed sampling distribution; they are not guaranteed robustness, and every frozen schedule fails at the most adverse corner of the parameter box.}\label{fig:robust}
+\end{figure}
+
+\FloatBarrier
+\subsection{Discussion}\label{sec:disc}
+\emph{How actuator limits change the achievable duration.} A rate bound excludes the infinite initial slope of $B_D$. In the weak limit the optimum becomes a ramp at the maximum rate followed by the hold, and the dimensionless number $\lambda=RT^*/\Delta$ determines the penalty: for $\lambda\le\pi^2/16$ the linear ramp at the maximum rate is optimal, and for large $\lambda$ the penalty vanishes (Theorem~\ref{thm:rate}). At finite amplitude the same structure is supported numerically but not proved. In the PLA examples a fan with $R_h=2$~W\,m$^{-2}$K$^{-1}$s$^{-1}$ lengthens the transition by only 0.4--0.5\% of $t^*_{\min}$, whereas the slow actuator makes the rate bound itself the dominant limit.
+
+\emph{Why sampled robustness is not worst-case robustness.} A schedule frozen at the maximum requirement over a design set is safe only for parameter combinations at least as benign as those sampled. Failures occur where the design set is sparse, here in a joint tail of low conductivity, high $h_1$ and low $h_2$. The observed failure frequency and its Clopper--Pearson bound are statements about the assumed distribution. Robust feasibility over the parameter box would require a worst-case analysis, a certified bound, or a margin derived from the box corners. A feedback interpretation of Theorem~\ref{thm:exact}, lowering the coefficient only while the measured surface temperature does not reverse, is suggested by the structure of the optimum, but it has not been designed or simulated here, and nothing in this work shows that such a controller would attain $T^*$: the infinite initial slope of $B_D$, actuator limits, sensor noise and delay all prevent an exact hold.
+
+\subsection{Limitations}\label{sec:limits}
+\begin{itemize}
+\item \emph{Model.} Constant properties, a linear Robin law with a known actuated coefficient, a constant ambient temperature, a single transition and one-dimensional conduction in a homogeneous slab. Other geometries, multiple switching events and temperature-dependent properties are not treated.
+\item \emph{Theory.} Optimality under a rate bound is proved only in the weak limit; the finite-amplitude rate-limited candidate is numerically supported but not proved optimal or admissible in general. Conjecture~\ref{conj:global} is supported only on a finite parameter grid. The statements of Theorems~\ref{thm:weak} and~\ref{thm:neu} in terms of the ratio $T^*/\tau^*_{\rm inst}$ (and the dimensional time ratios derived from them) combine the asymptotics of $T^*$ with those of $\tau^*_{\rm inst}$ from Proposition~\ref{prop:inst}, and therefore rely on Proposition~\ref{prop:inst} and on the single-sign-change property of Lemma~\ref{lem:sign}; the limits of $T^*$ itself, and Theorems~\ref{thm:exact} and~\ref{thm:rate}, do not. Lemma~\ref{lem:sign} uses the strict total positivity of the Robin heat kernel, a classical result that we cite rather than reprove \cite{KarlinMcGregor1959,Karlin1968}.
+\item \emph{Numerics.} Discrete solutions are monotone only up to the reported tolerance; zero-tolerance monotonicity fails in 11 of 13 optimal-schedule runs at the level of $10^{-5}P$ in the rate (Section~\ref{sec:verexact}). For the two weak cases a relative slope criterion replaces the absolute tolerance. The transcription's convergence in the weak case is pre-asymptotic, and the independent replay of the 10~mm PLA transcription exceeds $\delta_\theta$ on the finest mesh. One of 165 NLP starts failed. Monotone feasibility in $T$ was checked only on a finite grid. NLP solutions are local.
+\item \emph{Protocol.} The FV acceptance criteria were fixed before the simulations, but two procedural changes to the family test (a start-up layer and a slope tolerance) were made after the criteria were frozen, and a first family run stalled on saturation artefacts and is archived unchanged (Supplementary Section~S2). The sparse simultaneous LP formulation failed numerically and was replaced by the condensed one. An earlier actuator formulation violated the rate bound and was replaced.
+\item \emph{Demonstrations.} Nominal or uniformly distributed parameters, effective coefficients that include linearized radiation, an ideal insulating support and negligible edge losses (PLA), and no boiling, phase transformation or non-linear radiation (steel). Frozen schedules failed on a small fraction of independent samples and at the most adverse box corner.
+\item \emph{Validation.} None of the results has been compared with measurements. Physical validation remains future work; a protocol for a laboratory test is given in Supplementary Section~S12.
+\end{itemize}
+
+\section{Conclusions}\label{sec:concl}
+This paper determined the shortest time in which the convection coefficient on a slab can be lowered from $B_1$ to $B_2$ without any reversal of the surface temperature. Within the linear slab model the answer is exact (Theorem~\ref{thm:exact}): every reversal-free schedule lies pointwise above the hold coefficient $B_D$, which keeps the surface temperature at its starting value; the minimum duration $T^*$ is the root of $B_D(T^*)=B_2$; and the schedule $\max(B_D,B_2)$ attains it and is the only one that does. The optimum is computable from the pre-transition state alone. Supporting asymptotics show that $T^*/\tau^*_{\rm inst}\to\pi^2/4$ for weak switches and that $T^*$ grows logarithmically in $1/B_2$ near insulation. Under a bound on the rate of decrease of the coefficient, Abel inversion gives a ramp-then-hold optimum in the weak limit; at finite amplitude the corresponding schedule is a numerically supported candidate, not a proved optimum.
+
+Two independent numerical routes agree with the theory. A finite-volume solver reproduces the optimum within a stated tolerance, and a direct transcription solved as a sequence of fixed-duration linear feasibility problems converges to $T^*$ with Richardson-extrapolated gaps within 0.03\% in four regimes; in the weak-switch regime the convergence is still pre-asymptotic (extrapolated gap $-1.30$\%), and one transcribed PLA schedule exceeded the reversal tolerance when replayed independently. A rate-bounded multistart optimization found no schedule shorter than the candidate, within an extrapolated 0.7\%, but certifies only local optima. Under the archived strict criterion, standard ramps need between 1.008 and 17.8 times $T^*$ in the 13 test cases. In computational demonstrations with a slew-rate-limited actuator, the candidate shortens the strict reversal-free transition by 27.4\% and 48.6\% (PLA plates A and B) and 23.7\% (steel) relative to the best standard ramp under nominal parameters. Applied open loop under parameter uncertainty, frozen schedules exceeded a 0.1~K rebound on 0.3\% and 0.8\% of 1000 independent samples (candidate, plates A and B) and on 0.1--0.8\% across all frozen schedules, and every frozen schedule failed at the most adverse corner of the parameter box.
+
+The results hold for one-dimensional conduction in a homogeneous slab with constant properties, a linear Robin law with a known actuated coefficient and a single transition, and none of them has been compared with measurements. Extensions to multilayer and multidimensional bodies, temperature-dependent properties, repeated switching and closed-loop implementation with sensor noise and delay, and a laboratory test of the PLA predictions (Supplementary Section~S12), remain future work. Within the stated heat-conduction model, the comparison principle replaces an iterative convection-schedule design problem with an exact constructive minimum-time characterization, providing a rigorous reference for numerical optimization and thermal-transition design.
+
+\section*{Declaration of competing interest}
+The author declares no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{CRediT authorship contribution statement}
+Sakib Shahrear Avro: Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft, Writing -- review \& editing.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial or not-for-profit sectors.
+
+\section*{Data availability}
+The source code, benchmark data, per-case results and validation scripts are available at \url{https://github.com/Avrooo/certified-peak-temperature} and are archived on Zenodo (version 1.0.1) at \url{https://doi.org/10.5281/zenodo.24441703}.
+
+\section*{Supplementary material}
+The Supplementary Material contains a list of symbols (Section~S1), the pre-registered verification criteria and their outcomes (S2), full specifications of the numerical methods (S3), secondary verification records for the exact minimum time, the standard ramps, the two reversal criteria, the zero-tolerance audit, the Robin replay of the rate-limited candidate and all meshes and starts of the optimal-control benchmark (S4--S9), the actuator-model correction and local rate checks (S10), the design set and values from an earlier computation that could not be reproduced (S11), and a proposed laboratory protocol for future physical validation (S12).
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work, the author used Claude (Anthropic) and ChatGPT (OpenAI) to assist with mathematical analysis, computational development, literature review, and manuscript preparation. The author reviewed and verified the content and takes full responsibility for the published article.
+
+\appendix
+\section{Proof of Proposition~\ref{prop:inst} and kernel bounds}\label{app:inst}
+\emph{Signs.} $q=-u_t$ solves the heat equation with Robin coefficient $B_1$, $q\ge0$, $\int q=B_1u(1,t)>0$; the strong maximum principle and Hopf's lemma give $P=q(1,t_s)>0$. $-u_x$ is non-negative with positive boundary value $B_1u(1)$, so $u_0$ is strictly decreasing.
+
+\emph{Single sign change after an abrupt switch.} The following lemma identifies $\tau^*_{\rm inst}$ and $\tau_{c,\rm inst}$ in Section~\ref{sec:inst}. For a function $g$ on $[0,1]$, $S^-(g)$ denotes the number of sign changes of $g$ (zeros ignored) and $S^+(g)$ the largest number obtainable when each zero is assigned either sign \cite{Karlin1968}.
+\begin{lemma}[single sign change]\label{lem:sign}
+Let $0<B_2<B_1$, $t_s>0$ and $B(t)=B_2$ for $t>t_s$. There is $\tau^*_{\rm inst}\in(0,\infty)$ such that $\theta_s'(t_s+\tau)<0$ for $0<\tau<\tau^*_{\rm inst}$, $\theta_s'(t_s+\tau^*_{\rm inst})=0$ and $\theta_s'(t_s+\tau)>0$ for $\tau>\tau^*_{\rm inst}$. Consequently there is exactly one $\tau_{c,\rm inst}>\tau^*_{\rm inst}$ with $\theta_s(t_s+\tau_{c,\rm inst})=\theta_s(t_s)$.
+\end{lemma}
+\begin{proof}
+For $\tau>0$ let $q(x,\tau)=-u_\tau(x,t_s+\tau)$, so that $q(1,\tau)=\theta_s'(t_s+\tau)$. The computation that gives Eq.~\eqref{eq:slope}, carried out at an arbitrary point $x$ instead of $x=1$, yields
+\[
+q(x,\tau)=\int_{[0,1]}G_{B_2}(x,y;\tau)\,f(y)\,d\sigma(y),\qquad \sigma=dy+\delta_1,\quad f=p\ \text{on }[0,1),\quad f(1)=-\Delta U_0,
+\]
+where $\delta_1$ is the unit point mass at $y=1$. By the paragraph \emph{Signs}, $p\ge0$ and $p(1)=P>0$, so $S^-(f)=1$, with $f$ changing from $+$ to $-$ as $y$ increases. For each $\tau>0$ the kernel $G_{B_2}(x,y;\tau)$ is the transition density of a diffusion on $[0,1]$ that is reflected at $x=0$ and elastically killed at $x=1$, and is therefore strictly totally positive on $[0,1]\times[0,1]$ \cite{KarlinMcGregor1959,Karlin1968}. The variation-diminishing property of strictly totally positive kernels \cite[Ch.~5, Theorem~3.1]{Karlin1968} gives $S^+(q(\cdot,\tau))\le S^-(f)=1$ for every $\tau>0$; when equality holds, $q(\cdot,\tau)$ has the same sign arrangement as $f$, i.e.\ $+$ followed by $-$.
+
+\emph{Claim: if $q(1,\tau_1)\ge0$ for some $\tau_1>0$, then $q(\cdot,\tau_1)\ge0$.} First, $\int_0^1q(x,\tau_1)\,dx=-u_x(1,t_s+\tau_1)=B_2u(1,t_s+\tau_1)>0$, so $q(\cdot,\tau_1)$ is positive somewhere, say at $x_+$. Suppose $q(x_0,\tau_1)<0$ for some $x_0$; then $x_0<1$. If $x_+<x_0$, assigning $+$ to $q(1,\tau_1)\ge0$ produces the sign sequence $+,-,+$ at $x_+<x_0<1$, so $S^+\ge2$, a contradiction. If $x_+>x_0$, then $S^+(q(\cdot,\tau_1))=1$ with arrangement $-$ followed by $+$, which contradicts the arrangement $+$ followed by $-$. Hence $q(\cdot,\tau_1)\ge0$, and $q(\cdot,\tau_1)\not\equiv0$. For $\tau>\tau_1$, $q(x,\tau)=\int_0^1G_{B_2}(x,y;\tau-\tau_1)\,q(y,\tau_1)\,dy>0$ on $[0,1]$, because $G_{B_2}>0$.
+
+By Eq.~\eqref{eq:slope}, $q(1,\tau)\sim-\Delta U_0(\pi\tau)^{-1/2}<0$ as $\tau\to0$. Let $\tau^*=\inf\{\tau>0:q(1,\tau)\ge0\}$. If this set were empty, $\theta_s$ would decrease on $(t_s,\infty)$; but $u(\cdot,t)\to0$ as $t\to\infty$ because $B_2>0$, so $\theta_s\to1>\theta_s(t_s)$, a contradiction. Hence $0<\tau^*<\infty$, $q(1,\tau^*)=0$ by continuity, $q(1,\tau)<0$ on $(0,\tau^*)$, and by the claim $q(1,\tau)>0$ for $\tau>\tau^*$; this is the statement with $\tau^*_{\rm inst}=\tau^*$. Finally $\theta_s$ decreases strictly on $[t_s,t_s+\tau^*]$ and increases strictly on $[t_s+\tau^*,\infty)$ to the limit $1>\theta_s(t_s)$, so after $t_s$ it takes the value $\theta_s(t_s)$ exactly once.
+\end{proof}
+
+\emph{Volterra form.} With $G_2(\sigma)=G_{B_2}(1,1;\sigma)$ and the comparison of switched and unswitched solutions, \eqref{eq:slope} is equivalent to
+\[
+\theta_s'(t_s+\tau)=P_1(\tau)+\Delta\int_0^\tau G_2(\sigma)P_1(\tau-\sigma)\,d\sigma-\Delta U_0G_2(\tau).
+\]
+\emph{Kernel bound.} Let $G_N(\sigma)=G_0(1,1;\sigma)$ and $G_2(\sigma)=G_{B_2}(1,1;\sigma)$ be the boundary values of the Neumann and Robin ($B_2$) Green's functions of the slab with source at $x=1$.
+\begin{lemma}\label{lem:G2}
+For $0<\sigma\le1$ and $B_2\ge0$,
+\[
+-2.18\,B_2\;\le\;G_2(\sigma)-(\pi\sigma)^{-1/2}\;\le\;\frac{2e^{-1/\sigma}}{\sqrt{\pi\sigma}\,(1-e^{-3/\sigma})}\;\le\;0.437 .
+\]
+\end{lemma}
+\begin{proof}
+(i) \emph{Neumann kernel.} The eigen-expansion $G_N=1+2\sum_{n\ge1}e^{-n^2\pi^2\sigma}=\sum_{n\in\mathbb Z}e^{-n^2\pi^2\sigma}$ and Poisson summation (as in Lemma~\ref{lem:K}, without the half-integer shift) give $G_N(\sigma)=(\pi\sigma)^{-1/2}\sum_{k\in\mathbb Z}e^{-k^2/\sigma}$. Hence $0\le G_N-(\pi\sigma)^{-1/2}=2(\pi\sigma)^{-1/2}\sum_{k\ge1}e^{-k^2/\sigma}$. Since $k^2-1\ge3(k-1)$, the sum is at most $e^{-1/\sigma}/(1-e^{-3/\sigma})$. Both $\sigma^{-1/2}e^{-1/\sigma}$ (for $\sigma<2$) and $(1-e^{-3/\sigma})^{-1}$ increase with $\sigma$, so the bound is largest at $\sigma=1$, where it equals $0.4369$.
+(ii) \emph{Perturbation identity.} $v=G_N(\cdot,1;\cdot)-G_{B_2}(\cdot,1;\cdot)$ solves the heat equation with zero initial data, $v_x(0,\cdot)=0$ and $v_x(1,\sigma)=B_2G_2(\sigma)$, the flux removed by the Robin condition. Representing $v$ with the Neumann Green's function gives
+\[
+G_N(\sigma)-G_2(\sigma)=B_2\int_0^\sigma G_N(\sigma-s)\,G_2(s)\,ds\;\ge0,
+\]
+because both kernels are positive. Hence $G_2\le G_N$, and (i) gives the upper bound.
+(iii) \emph{Lower bound.} Using $G_2\le G_N\le(\pi s)^{-1/2}+c$ with $c=0.437$ on $(0,1]$,
+\[
+\int_0^\sigma G_N(\sigma-s)G_2(s)\,ds\le\int_0^\sigma\Bigl(\tfrac{1}{\sqrt{\pi(\sigma-s)}}+c\Bigr)\Bigl(\tfrac{1}{\sqrt{\pi s}}+c\Bigr)ds=1+4c\sqrt{\sigma/\pi}+c^2\sigma\le2.18 ,
+\]
+where $\int_0^\sigma[(\sigma-s)s]^{-1/2}ds=\pi$. With $G_N\ge(\pi\sigma)^{-1/2}$ from (i), $G_2-(\pi\sigma)^{-1/2}\ge-2.18B_2$.
+\end{proof}
+We write $C_2=\max(0.437,\,2.18B_2)$, so that $|G_2(\sigma)-(\pi\sigma)^{-1/2}|\le C_2$ on $(0,1]$.
+
+\emph{(a)} Hence $\theta_s'=P-\Delta U_0(\pi\tau)^{-1/2}+E$ with $|E|\le M_1\tau+\Delta M_0(2\sqrt{\tau/\pi}+C_2\tau)+\Delta U_0C_2$ for $\tau\le1$, where $M_0=\max|P_1|$ and $M_1=\max|P_1'|$ (bounded since the unswitched solution is smooth for $t\ge t_s>0$). In $s=\sqrt{\pi\tau}$ the function $s\,\theta_s'/P=s-\varepsilon+O(\varepsilon^2)$ changes sign within $O(\varepsilon^2)$ of $s=\varepsilon$. Its integrated counterpart vanishes within $O(\varepsilon^2)$ of $2\varepsilon$. The uniqueness of the sign change and of the recovery (Lemma~\ref{lem:sign}) identifies these roots as $\tau^*_{\rm inst}$ and $\tau_{c,\rm inst}$, and the dip depth follows by evaluation.
+
+\emph{(b)} With the second-stage eigen-expansion $\theta_s'=\sum A_ne^{-w_n^2\tau}$, one has $A_0=B_2\ub+O(B_2^2)$, $A_1=-2\pi^2a_1+O(B_2)$, $w_1^2-w_0^2=\pi^2+O(B_2)$, and $|\sum_{n\ge2}A_ne^{-w_n^2\tau}|\le Ce^{-4\pi^2\tau}$. The two-mode root $\tau_2=\ln(-A_1/A_0)/(w_1^2-w_0^2)$ is within $O(B_2^3)$ of $\tau^*_{\rm inst}$; expanding gives the stated form.
+
+{\singlespacing\small
+\bibliographystyle{unsrtnat}
+\bibliography{references}}
+\end{document}

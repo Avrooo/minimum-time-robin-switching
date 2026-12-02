@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Exact minimum-time Robin boundary control of heat conduction under surface-temperature monotonicity constraints: code and data"
+version: 1.0.0
+date-released: 2026-12-01
+license: MIT
+authors:
+  - family-names: Avro
+    given-names: Sakib Shahrear
+    affiliation: "Department of Aerospace and Mechanical Engineering, The University of Texas at El Paso"
+keywords:
+  - bilinear boundary control
+  - Robin coefficient
+  - minimum-time control
+  - heat conduction
+  - comparison principle
+  - direct transcription

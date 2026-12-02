@@ -1,0 +1,5 @@
+Exact minimum time for lowering a Robin coefficient without surface reversal
+The unique globally optimal schedule holds the surface temperature constant
+Singular asymptotic speed limits for weak switches and near-insulation targets
+Explicit rate-constrained optimum in the weak-switch limit via Abel inversion
+Independent LP and NLP optimal-control computations reproduce the theory

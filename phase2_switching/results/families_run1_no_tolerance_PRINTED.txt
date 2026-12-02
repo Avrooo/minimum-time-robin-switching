@@ -1,0 +1,11 @@
+First FV family run (no reversal tolerance, tau_res=(3h)^2, sqrt without the exact tau->0+ test).
+Values copied verbatim from the console; the run stalled at case 9 (B1=10, B2=5, ts=0.5) and wrote no file.
+Columns: minimal duration / T* for optimal, sqrt, linear, exponential, cosine.
+B1=0.5 B2=0.25 ts=0.02 | opti:1.0000 sqrt:1.6321 line:12.9577 expo:1.4744 cosi:9.5024
+B1=0.5 B2=0.25 ts=0.1  | opti:1.0000 sqrt:1.3899 line:2.9556 expo:1.4963 cosi:3.0847
+B1=0.5 B2=0.25 ts=0.5  | opti:1.0000 sqrt:1.2576 line:1.6176 expo:1.6162 cosi:1.7929
+B1=2 B2=1 ts=0.02      | opti:1.0000 sqrt:1.7158 line:13.7936 expo:1.4986 cosi:13.0567
+B1=2 B2=1 ts=0.1       | opti:1.0000 sqrt:1.3005 line:2.6717 expo:1.5480 cosi:2.9119
+B1=2 B2=1 ts=0.5       | opti:1.0000 sqrt:2.4379 line:1.5358 expo:1.7196 cosi:1.7406
+B1=10 B2=5 ts=0.02     | opti:1.0000 sqrt:2.3915 line:11.1337 expo:1.5506 cosi:12.0167
+B1=10 B2=5 ts=0.1      | opti:1.0000 sqrt:4.7028 line:2.0688 expo:1.6188 cosi:2.3281

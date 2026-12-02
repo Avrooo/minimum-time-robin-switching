@@ -1,0 +1,219 @@
+\begin{thebibliography}{29}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Liu et~al.(2008)Liu, Yu, Zhi, Xie, and Yu]{Liu2008}
+X.~H. Liu, M.~Yu, Y.~Zhi, H.~B. Xie, and H.~L. Yu.
+\newblock Temperature rise on flat surface after rapid cooling.
+\newblock \emph{Journal of Iron and Steel Research}, 20\penalty0 (10):\penalty0
+  25, 2008.
+\newblock In Chinese.
+
+\bibitem[Xu et~al.(2021)Xu, Chen, Bao, He, and Duan]{Xu2021}
+Jing Xu, Guang Chen, Xiangjun Bao, Xin He, and Qingyue Duan.
+\newblock A study on the heat transfer characteristics of steel plate in the
+  matrix laminar cooling process.
+\newblock \emph{Materials}, 14\penalty0 (19):\penalty0 5680, 2021.
+\newblock \doi{10.3390/ma14195680}.
+
+\bibitem[Carslaw and Jaeger(1959)]{CarslawJaeger}
+H.~S. Carslaw and J.~C. Jaeger.
+\newblock \emph{Conduction of Heat in Solids}.
+\newblock Clarendon Press, Oxford, 2nd edition, 1959.
+
+\bibitem[Postol'nik(1970)]{Postolnik1970}
+Yu.~S. Postol'nik.
+\newblock One-dimensional convective heating with a time-dependent
+  heat-transfer coefficient.
+\newblock \emph{Journal of Engineering Physics}, 18\penalty0 (2):\penalty0
+  233--238, 1970.
+\newblock \doi{10.1007/BF00828017}.
+
+\bibitem[Lyubov and Yalovoi(1969)]{Lyubov1969}
+B.~Ya. Lyubov and N.~I. Yalovoi.
+\newblock Heat conductivity of a body with variable heat exchange coefficient.
+\newblock \emph{Journal of Engineering Physics}, 17\penalty0 (4):\penalty0
+  1264--1270, 1969.
+\newblock \doi{10.1007/BF00832108}.
+
+\bibitem[Chen et~al.(2010)Chen, Sun, Huang, and Lee]{Chen2010}
+Han~Taw Chen, Shao~Lun Sun, Hui~Chen Huang, and Sen~Yung Lee.
+\newblock Analytic closed solution for the heat conduction with time dependent
+  heat convection coefficient at one boundary.
+\newblock \emph{CMES: Computer Modeling in Engineering \& Sciences},
+  59\penalty0 (2):\penalty0 107--126, 2010.
+\newblock \doi{10.3970/cmes.2010.059.107}.
+
+\bibitem[Chiba(2018)]{Chiba2018}
+Ryoichi Chiba.
+\newblock An analytical solution for transient heat conduction in a composite
+  slab with time-dependent heat transfer coefficient.
+\newblock \emph{Mathematical Problems in Engineering}, 2018:\penalty0 4707860,
+  2018.
+\newblock \doi{10.1155/2018/4707860}.
+
+\bibitem[Zhou et~al.(2026)Zhou, Cao, Jain, and Li]{Zhou2026}
+Long Zhou, Zhanchuang Cao, Ankur Jain, and Xianfa Li.
+\newblock Analytical solution for two-dimensional multilayer transient thermal
+  conduction with a time-varying convective boundary condition.
+\newblock \emph{International Journal of Thermal Sciences}, 222:\penalty0
+  110425, 2026.
+\newblock \doi{10.1016/j.ijthermalsci.2025.110425}.
+
+\bibitem[Bautista et~al.(2005)Bautista, M{\'e}ndez, and Campos]{Bautista2005}
+O.~Bautista, F.~M{\'e}ndez, and I.~Campos.
+\newblock Transient heat conduction in a solid slab using multiple-scale
+  analysis.
+\newblock \emph{Heat and Mass Transfer}, 42:\penalty0 150--157, 2005.
+\newblock \doi{10.1007/s00231-005-0005-6}.
+
+\bibitem[Kaneko et~al.(2024)Kaneko, Le~Bris, and Patera]{Kaneko2024}
+Kento Kaneko, Claude Le~Bris, and Anthony~T. Patera.
+\newblock Error estimators for the small-{B}iot lumped approximation for the
+  conduction dunking problem.
+\newblock arXiv preprint arXiv:2406.12047, 2024.
+\newblock Preprint; no peer-reviewed version located as of December 2026.
+
+\bibitem[Beck et~al.(1985)Beck, Blackwell, and St.~Clair]{Beck1985}
+J.~V. Beck, B.~Blackwell, and C.~R. St.~Clair.
+\newblock \emph{Inverse Heat Conduction: Ill-Posed Problems}.
+\newblock Wiley, New York, 1985.
+
+\bibitem[da~Silva et~al.(2021)da~Silva, Dutra, Kopperschimidt, Lesnic, and
+  Aykroyd]{daSilva2021}
+W.~B. da~Silva, J.~C.~S. Dutra, C.~E.~P. Kopperschimidt, D.~Lesnic, and R.~G.
+  Aykroyd.
+\newblock Sequential particle filter estimation of a time-dependent heat
+  transfer coefficient in a multidimensional nonlinear inverse heat conduction
+  problem.
+\newblock \emph{Applied Mathematical Modelling}, 89:\penalty0 654--668, 2021.
+\newblock \doi{10.1016/j.apm.2020.07.020}.
+
+\bibitem[Lenhart and Wilson(1993)]{Lenhart1993}
+S.~Lenhart and D.~G. Wilson.
+\newblock Optimal control of a heat transfer problem with convective boundary
+  condition.
+\newblock \emph{Journal of Optimization Theory and Applications}, 79\penalty0
+  (3):\penalty0 581--597, 1993.
+\newblock \doi{10.1007/BF00940560}.
+
+\bibitem[H{\"o}mberg et~al.(2013)H{\"o}mberg, Krumbiegel, and
+  Rehberg]{Homberg2013}
+Dietmar H{\"o}mberg, Klaus Krumbiegel, and Joachim Rehberg.
+\newblock Optimal control of a parabolic equation with dynamic boundary
+  condition.
+\newblock \emph{Applied Mathematics and Optimization}, 67\penalty0
+  (1):\penalty0 3--31, 2013.
+\newblock \doi{10.1007/s00245-012-9178-9}.
+
+\bibitem[Casas and Mateos(2026)]{CasasMateos2026}
+Eduardo Casas and Mariano Mateos.
+\newblock Boundary bilinear control of semilinear parabolic {PDEs}: quadratic
+  convergence of the {SQP} method.
+\newblock \emph{Applied Mathematics and Optimization}, 94\penalty0
+  (1):\penalty0 Article 6, 2026.
+\newblock \doi{10.1007/s00245-026-10454-8}.
+
+\bibitem[Micu et~al.(2012)Micu, Roven{\c{t}}a, and Tucsnak]{Micu2012}
+Sorin Micu, Ionel Roven{\c{t}}a, and Marius Tucsnak.
+\newblock Time optimal boundary controls for the heat equation.
+\newblock \emph{Journal of Functional Analysis}, 263\penalty0 (1):\penalty0
+  25--49, 2012.
+\newblock \doi{10.1016/j.jfa.2012.04.009}.
+
+\bibitem[Loh{\'e}ac et~al.(2017)Loh{\'e}ac, Tr{\'e}lat, and Zuazua]{Loheac2017}
+J{\'e}r{\^o}me Loh{\'e}ac, Emmanuel Tr{\'e}lat, and Enrique Zuazua.
+\newblock Minimal controllability time for the heat equation under unilateral
+  state or control constraints.
+\newblock \emph{Mathematical Models and Methods in Applied Sciences},
+  27\penalty0 (9):\penalty0 1587--1644, 2017.
+\newblock \doi{10.1142/S0218202517500270}.
+
+\bibitem[Pighin and Zuazua(2018)]{Pighin2018}
+Dario Pighin and Enrique Zuazua.
+\newblock Controllability under positivity constraints of semilinear heat
+  equations.
+\newblock \emph{Mathematical Control and Related Fields}, 8\penalty0
+  (3--4):\penalty0 935--964, 2018.
+\newblock \doi{10.3934/mcrf.2018041}.
+
+\bibitem[Huntul et~al.(2026)Huntul, Dekhkonov, and Nematjonova]{Huntul2026}
+M.~J. Huntul, F.~Dekhkonov, and M.~Nematjonova.
+\newblock Time-optimal control problem for a heat conduction equation with
+  variable thermal conductivity.
+\newblock \emph{AIMS Mathematics}, 11\penalty0 (7):\penalty0 19855--19875,
+  2026.
+\newblock \doi{10.3934/math.2026806}.
+
+\bibitem[Menezes and L{\'i}maco(2026)]{Menezes2026}
+D.~Menezes and J.~L{\'i}maco.
+\newblock Optimal control of a class of nonlinear heat conduction models.
+\newblock \emph{Evolution Equations and Control Theory}, 2026.
+\newblock \doi{10.3934/eect.2026094}.
+\newblock Published online.
+
+\bibitem[Friedlich et~al.(2024)Friedlich, Gottschalk, and
+  Vossen]{Friedlich2024}
+Nicolai Friedlich, Hanno Gottschalk, and Georg Vossen.
+\newblock Optimal control of thermal and mechanical loads in activation
+  processes of mechanical components.
+\newblock \emph{Applied Mathematics in Science and Engineering}, 32\penalty0
+  (1):\penalty0 2313645, 2024.
+\newblock \doi{10.1080/27690911.2024.2313645}.
+
+\bibitem[Avro(2026)]{Avro2026}
+S.~S. Avro.
+\newblock Peak localization and sharp temperature bounds for a heat equation
+  with switching {R}obin boundary conditions.
+\newblock Unpublished manuscript, 2026.
+
+\bibitem[Karlin and McGregor(1959)]{KarlinMcGregor1959}
+Samuel Karlin and James McGregor.
+\newblock Coincidence probabilities.
+\newblock \emph{Pacific Journal of Mathematics}, 9\penalty0 (4):\penalty0
+  1141--1164, 1959.
+\newblock \doi{10.2140/pjm.1959.9.1141}.
+
+\bibitem[Karlin(1968)]{Karlin1968}
+Samuel Karlin.
+\newblock \emph{Total Positivity}, volume~I.
+\newblock Stanford University Press, Stanford, CA, 1968.
+
+\bibitem[Huangfu and Hall(2018)]{Huangfu2018}
+Q.~Huangfu and J.~A.~J. Hall.
+\newblock Parallelizing the dual revised simplex method.
+\newblock \emph{Mathematical Programming Computation}, 10\penalty0
+  (1):\penalty0 119--142, 2018.
+\newblock \doi{10.1007/s12532-017-0130-5}.
+
+\bibitem[Kraft(1988)]{Kraft1988}
+D.~Kraft.
+\newblock A software package for sequential quadratic programming.
+\newblock Technical Report DFVLR-FB 88-28, DFVLR, Oberpfaffenhofen, 1988.
+
+\bibitem[Bergman et~al.(2011)Bergman, Lavine, Incropera, and
+  DeWitt]{Bergman2011}
+T.~L. Bergman, A.~S. Lavine, F.~P. Incropera, and D.~P. DeWitt.
+\newblock \emph{Fundamentals of Heat and Mass Transfer}.
+\newblock Wiley, Hoboken, 7th edition, 2011.
+
+\bibitem[Sanchez~Pinosa and Venerus(2025)]{SanchezPinosa2025}
+Oscar Sanchez~Pinosa and David~C. Venerus.
+\newblock Thermal conductivity of poly(lactic acid) in solid and molten states
+  and its dependence on temperature and crystallinity.
+\newblock \emph{ACS Applied Polymer Materials}, 7\penalty0 (24):\penalty0
+  16585--16590, 2025.
+\newblock \doi{10.1021/acsapm.5c03146}.
+
+\bibitem[Ramos et~al.(2023)Ramos, Mittermeier, and Kiendl]{Ramos2023}
+Nathalie Ramos, Christoph Mittermeier, and Josef Kiendl.
+\newblock Efficient simulation of the heat transfer in fused filament
+  fabrication.
+\newblock \emph{Journal of Manufacturing Processes}, 94:\penalty0 550--563,
+  2023.
+\newblock \doi{10.1016/j.jmapro.2023.03.030}.
+
+\end{thebibliography}
